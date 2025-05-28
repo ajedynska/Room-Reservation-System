@@ -1,5 +1,5 @@
 - ein Benuzter kann einen neuen Eintrag erstellen, dafür erstellt er einen privaten und öffentlichen Schlüssel
 - mit dem privaten Schlüssel kann man den Eintrag bearbeiten
 - mit dem öffentlichen Schlüssel kann man den Eintrag lesen
-- bei einem Eintrag ist öffentlich einsehbar: "ReservationsDate", "StartTime", "EndTime" und "RoomNumber"
+- bei einem Eintrag ist von jedem einsehbar: "ReservationsDate", "StartTime", "EndTime" und "RoomNumber"
 - verschlüsselt ist: "Note", "ParticipantList" und "Hmac"
