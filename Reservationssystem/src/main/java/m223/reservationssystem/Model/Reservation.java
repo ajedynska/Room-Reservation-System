@@ -36,6 +36,10 @@ public class Reservation {
         this.hash = generateHash();
     }
 
+    public Reservation() {
+
+    }
+
     private byte[] generateHash() {
         byte[] allByteArray = new byte[note.length + participantList.length];
 
