@@ -1,8 +1,5 @@
 package m223.reservationssystem.Model;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
+import jakarta.persistence.*;
 
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
@@ -15,22 +12,16 @@ public class Reservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
-
-    private LocalDate reservationDate;
-    private LocalTime startTime;
-    private LocalTime endTime;
-    private int roomNumber;
+    @Embedded
+    private ReservationRoomTime reservationRoomTime;
     private byte[] note;
     private byte[] participantList;
     private byte[] hash; //32 byte
 
 
-    public Reservation(long id, LocalDate reservationDate, LocalTime startTime, LocalTime endTime, int roomNumber, byte[] note, byte[] participantList) {
+    public Reservation(long id, ReservationRoomTime reservationRoomTime, byte[] note, byte[] participantList) {
         this.id = id;
-        this.reservationDate = reservationDate;
-        this.startTime = startTime;
-        this.endTime = endTime;
-        this.roomNumber = roomNumber;
+        this.reservationRoomTime = reservationRoomTime;
         this.note = note;
         this.participantList = participantList;
         this.hash = generateHash();
@@ -57,5 +48,13 @@ public class Reservation {
             e.printStackTrace();
             return null;
         }
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public ReservationRoomTime getReservationRoomTime() {
+        return reservationRoomTime;
     }
 }
