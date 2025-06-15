@@ -1,17 +1,21 @@
 package m223.reservationssystem.Model;
 import jakarta.persistence.*;
+import m223.reservationssystem.Controller.DataHandler;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import javax.xml.crypto.Data;
+import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
+import java.util.Arrays;
 
 @Entity
 public class Reservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
+    private String roomNumber;
     @Embedded
     private ReservationRoomTime reservationRoomTime;
     private byte[] note;
@@ -19,39 +23,63 @@ public class Reservation {
     private byte[] hash; //32 byte
 
 
-    public Reservation(long id, ReservationRoomTime reservationRoomTime, byte[] note, byte[] participantList) {
+    public Reservation(Long id, String roomNumber, ReservationRoomTime reservationRoomTime, byte[] note, byte[] participantList, byte[] hash) {
         this.id = id;
+        this.roomNumber = roomNumber;
         this.reservationRoomTime = reservationRoomTime;
         this.note = note;
         this.participantList = participantList;
-        this.hash = generateHash();
+        this.hash = hash;
+    }
+
+    public Reservation(ReservationPlain newReservation, PrivateKey privateKey) throws InvalidKeyException {
+        this.roomNumber = newReservation.getRoomNumber();
+        this.reservationRoomTime = newReservation.getReservationRoomTime();
+
+        this.note = DataHandler.encrypt(privateKey, newReservation.getNote().getBytes(StandardCharsets.UTF_8));
+        this.participantList = DataHandler.encrypt(privateKey, newReservation.getParticipantList().getBytes(StandardCharsets.UTF_8));
+        this.hash = DataHandler.encrypt(privateKey, DataHandler.generateHash(newReservation.getRoomNumber(), newReservation.getReservationRoomTime(), newReservation.getNote(), newReservation.getParticipantList()));
     }
 
     public Reservation() {
 
     }
 
-    private byte[] generateHash() {
-        byte[] allByteArray = new byte[note.length + participantList.length];
+    public ReservationPlain getReservationPlain(PublicKey publicKey) {
+        String note;
+        String participantList;
 
-        ByteBuffer buff = ByteBuffer.wrap(allByteArray);
-        buff.put(note);
-        buff.put(participantList);
-
-        byte[] combined = buff.array();
-
-        MessageDigest digest;
         try{
-            digest = MessageDigest.getInstance("SHA-256");
-            return digest.digest(combined);
-        }catch(NoSuchAlgorithmException e){
-            e.printStackTrace();
+            note = DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.note));
+            participantList = DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.participantList));
+        } catch (InvalidKeyException e) {
+            return null;
+        }
+        if(checkPublicKey(publicKey, note, participantList)) {
+            return new ReservationPlain(roomNumber, reservationRoomTime, note, participantList);
+        }else{
             return null;
         }
     }
 
-    public long getId() {
+    public boolean checkPublicKey(PublicKey publicKey, String note, String participantList) {
+        byte[] hashDecrypted;
+        byte[] hashCalc;
+        try{
+            hashDecrypted = DataHandler.decrypt(publicKey, this.hash);
+            hashCalc = DataHandler.generateHash(roomNumber, reservationRoomTime, note, participantList);
+        }catch(InvalidKeyException e){
+            return false;
+        }
+        return Arrays.equals(hashDecrypted, hashCalc);
+    }
+
+    public Long getId() {
         return id;
+    }
+
+    public String getRoomNumber() {
+        return roomNumber;
     }
 
     public ReservationRoomTime getReservationRoomTime() {
