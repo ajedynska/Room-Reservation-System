@@ -1,7 +1,10 @@
 package m223.reservationssystem.Api;
 
-import jakarta.websocket.server.PathParam;
 import m223.reservationssystem.Controller.ReservationController;
+import m223.reservationssystem.Exception.ElementNotExistingException;
+import m223.reservationssystem.Exception.NoAccessException;
+import m223.reservationssystem.Exception.NotSupportedInput;
+import m223.reservationssystem.Exception.RoomNotExistingException;
 import m223.reservationssystem.Model.ReservationPlain;
 import m223.reservationssystem.Model.ReservationRoomTime;
 
@@ -23,9 +26,9 @@ public class ReservationApi {
     private ReservationController controller;
 
     @GetMapping("/room/{number}")
-    public List<ReservationRoomTime> getRoomReservationsId(@PathVariable String number) {
-        if(controller.getReservations(number) != null) {
-            return controller.getReservations(number);
+    public List<ReservationRoomTime> getRoomReservationsNumber(@PathVariable String number) {
+        if(controller.getReservationsRoom(number) != null) {
+            return controller.getReservationsRoom(number);
         }else {
             throw  new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found");
         }
@@ -33,7 +36,7 @@ public class ReservationApi {
 
     @GetMapping("/room/all")
     public List<ReservationRoomTime> getAllRoomReservations() {
-        return controller.getReservations();
+        return controller.getReservationsRoom();
     }
 
     @GetMapping("/roomNumbers/all")
@@ -41,10 +44,17 @@ public class ReservationApi {
         return controller.getAllRoomNumbers();
     }
 
-    @PostMapping
+    @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation) {
-        return controller.createNewReservation(newReservation);
+        try{
+            return controller.createNewReservation(newReservation);
+        }catch(NotSupportedInput e){
+            throw  new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
+        }catch(RoomNotExistingException e){
+            throw  new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+
     }
 
     @PutMapping("/{id}")
@@ -52,36 +62,54 @@ public class ReservationApi {
     public void updateReservation(@RequestBody ReservationPlain newReservation, @RequestBody String privateKey, @PathVariable String id) {
 
         try{
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found");
+            controller.updateReservation(id, privateKey, newReservation);
         }
         catch (InvalidKeyException e){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
+        }
+        catch(RoomNotExistingException | ElementNotExistingException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }catch (NotSupportedInput | NoAccessException e){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
         }
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public void deleteReservation(@RequestBody String privateKey, @PathVariable String id) {
+
         try{
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found");
+            controller.deleteReservation(id, privateKey);
         }
         catch (InvalidKeyException e){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
+        } catch (NoAccessException e) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
+        } catch (ElementNotExistingException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }
 
     @PostMapping("/get/all")
-    public List<ReservationPlain> getAllReservations(@RequestBody String privateKey) {
-
+    public List<ReservationPlain> getReservations(@RequestBody String publicKey) {
+        try{
+            return controller.getReservation(publicKey);
+        }catch (InvalidKeyException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
+        }
     }
 
     @PostMapping("/get/{id}")
-    public List<ReservationPlain> getAllReservations(@RequestBody String privateKey, @PathVariable String id) {
+    public ReservationPlain getReservations(@RequestBody String publicKey, @PathVariable String id) {
         try{
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found");
+            return controller.getReservation(id, publicKey);
         }
         catch (InvalidKeyException e){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
+        } catch (NoAccessException e) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
+        } catch (ElementNotExistingException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }
 }
