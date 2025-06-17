@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <script src="../scripts/script.js" defer></script>
+    <title>Rooms</title>
+</head>
+
+<body>
+<header>
+    <div class="header-content">
+        <h1>Room Reservation System</h1>
+        <input type="text" placeholder="Enter key..." id="keyBox" />
+    </div>
+</header>
+
+<main>
+    <div class="sort-bar">
+        <label for="sort">Sort by: </label>
+        <select id="sort" onchange="sortRooms()">
+            <option value="room">Room Number</option>
+            <option value="type">Room Type</option>
+            <option value="availability">Availability</option>
+        </select>
+    </div>
+
+    <div class="room-grid" id="roomGrid">
+        <div class="room-card" data-room="101" data-type="classroom" data-availability="0">
+            <span class="availability-dot available"></span>
+            <div class="card-header">
+                <h2>Room 101</h2>
+                <p class="room-summary">Classroom - House 1</p>
+            </div>
+            <div class="room-details">
+                <p>Modern equipment, smart screen</p>
+                <div class="calendar-container" id="calendar-101"></div>
+                <div class="date-inputs">
+                    <label for="dateStart101">Date:</label>
+                    <input type="date" id="dateStart101" />
+                </div>
+                <div class="time-inputs">
+                    <label for="timeStart101">Start:</label>
+                    <input type="time" />
+                    <label for="timeEnd101">End:</label>
+                    <input type="time" />
+                </div>
+                <div class="description-input">
+                    <label>Description:</label>
+                    <input type="text" id="description101" placeholder="max 300 characters" />
+                </div>
+                <div class="participant-inputs">
+                    <label>Participants:</label>
+                    <input type="text" id="participants101" placeholder="max 50 persons" />
+                </div>
+                <button onclick="event.stopPropagation(); alert('Reservation successful!')">Reserve</button>
+            </div>
+        </div>
+
+        <div class="room-card" data-room="202" data-type="classroom" data-availability="1">
+            <span class="availability-dot reserved"></span>
+            <div class="card-header">
+                <h2>Room 202</h2>
+                <p class="room-summary">Classroom - House 2</p>
+            </div>
+            <div class="room-details">
+                <p>Spacious, movable tables</p>
+                <div class="calendar-container" id="calendar-202"></div>
+                <input type="date" />
+                <input type="time" />
+                <button onclick="event.stopPropagation(); alert('Reservation successful!')">Reserve</button>
+            </div>
+        </div>
+
+        <div class="room-card" data-room="303" data-type="computerroom" data-availability="0">
+            <span class="availability-dot available"></span>
+            <div class="card-header">
+                <h2>Room 303</h2>
+                <p class="room-summary">Computer room · House 3</p>
+            </div>
+            <div class="room-details">
+                <p>Computers, beamer.</p>
+                <div class="calendar-container" id="calendar-303"></div>
+                <input type="date" />
+                <input type="time" />
+                <button onclick="event.stopPropagation(); alert('Reservation successful!')">Reserve</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2025 Room Reservation System. All rights reserved.</p>
+</footer>
+
+</body>
+
+</html>
