@@ -75,7 +75,7 @@ public class ReservationApi {
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
+    @ResponseStatus(HttpStatus.OK) //Works, does it crash with the wrong key?
     public void deleteReservation(@RequestBody String privateKey, @PathVariable String id) {
 
         try{
@@ -90,7 +90,7 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("/get/all")
+    @PostMapping("/get/all") //works
     public List<ReservationPlain> getReservations(@RequestBody String publicKey) {
         try{
             return controller.getReservation(publicKey);
@@ -99,7 +99,7 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("/get/{id}")
+    @PostMapping("/get/{id}") //works
     public ReservationPlain getReservations(@RequestBody String publicKey, @PathVariable String id) {
         try{
             return controller.getReservation(id, publicKey);

@@ -71,14 +71,14 @@ public class DataHandler {
     }
 
     public static byte[] decrypt(PublicKey publicKey, byte[] data) throws InvalidKeyException {
-        try{
+        try {
             Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
             cipher.init(Cipher.DECRYPT_MODE, publicKey);
             return cipher.doFinal(data);
-
-        }catch(IllegalBlockSizeException | NoSuchAlgorithmException | NoSuchPaddingException |
-               BadPaddingException ignored){
+        }catch(NoSuchAlgorithmException ignored) {
             return null;
+        }catch (NoSuchPaddingException |BadPaddingException | IllegalBlockSizeException e) {
+            throw new InvalidKeyException();
         }
     }
 
