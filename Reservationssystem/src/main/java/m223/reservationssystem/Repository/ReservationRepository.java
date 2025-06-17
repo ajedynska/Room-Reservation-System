@@ -4,6 +4,6 @@ import m223.reservationssystem.Model.Reservation;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ReservationRepo extends JpaRepository<Reservation, Long> {
+public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
 }

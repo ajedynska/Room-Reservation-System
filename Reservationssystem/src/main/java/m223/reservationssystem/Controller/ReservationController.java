@@ -1,0 +1,217 @@
+package m223.reservationssystem.Controller;
+
+import m223.reservationssystem.Exception.ElementNotExistingException;
+import m223.reservationssystem.Exception.NoAccessException;
+import m223.reservationssystem.Exception.NotSupportedInput;
+import m223.reservationssystem.Exception.RoomNotExistingException;
+import m223.reservationssystem.Model.Reservation;
+import m223.reservationssystem.Model.ReservationPlain;
+import m223.reservationssystem.Model.ReservationRoomTime;
+import m223.reservationssystem.Repository.ReservationRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+
+import java.security.InvalidKeyException;
+import java.security.KeyPair;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.util.*;
+
+@Controller
+public class ReservationController {
+
+    private ReservationRepository repository;
+
+    private List<String> roomNumbers;
+
+    private Dictionary<String, List<ReservationRoomTime>> roomReservationsHashmap;
+
+    private List<Reservation> reservations;
+
+    @Autowired
+    public ReservationController(ReservationRepository repository) {
+        this.repository = repository;
+
+        this.roomNumbers = new ArrayList<>();
+        roomNumbers.add("220");
+        roomNumbers.add("221A");
+        roomNumbers.add("221B");
+
+        this.reservations = repository.findAll();
+        this.roomReservationsHashmap = new Hashtable<>();
+    }
+
+    //Start CRUD API
+
+    public List<ReservationRoomTime> getReservationsRoom(String roomNumber) {
+        if(roomNumber == null) {
+            return null;
+        }
+        List<ReservationRoomTime> currentRoomTimeList = roomReservationsHashmap.get(roomNumber);
+        if(currentRoomTimeList == null) {
+            if(createEntryForRoomNumber(roomNumber)) {
+                loadRoomNumberIntoEntry(roomNumber);
+                currentRoomTimeList = roomReservationsHashmap.get(roomNumber);
+            }
+        }
+
+        return currentRoomTimeList;
+    }
+
+
+
+    public List<ReservationRoomTime> getReservationsRoom() {
+        List<ReservationRoomTime> tempList = new ArrayList<>();
+        for(int i = 0; i < reservations.size(); i++) {
+            tempList.add(reservations.get(i).getReservationRoomTime());
+        }
+        return tempList;
+    }
+
+    public List<String> getAllRoomNumbers() {
+        return roomNumbers;
+    }
+
+    public Map<String, Object> createNewReservation(ReservationPlain newReservation) throws RoomNotExistingException, NotSupportedInput {
+        if(!checkRoomExists(newReservation.getRoomNumber())) {
+            throw new RoomNotExistingException();
+        }
+        KeyPair newKeyPair = DataHandler.generateKeyPair();
+        try{
+            reservations.add(new Reservation(newReservation, newKeyPair.getPrivate()));
+        }catch(InvalidKeyException ignored) {
+            return null;
+        }
+        repository.save(reservations.getLast());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("privateKey", DataHandler.getBase64FromPrivateKey(newKeyPair.getPrivate()));
+        response.put("publicKey", DataHandler.getBase64FromPublicKey(newKeyPair.getPublic()));
+        response.put("id", reservations.getLast().getId());
+        return response;
+    }
+
+    public void updateReservation(String idStr, String privateKeyStr, ReservationPlain reservation) throws RoomNotExistingException, InvalidKeyException, ElementNotExistingException, NoAccessException, NotSupportedInput {
+        if(!checkRoomExists(reservation.getRoomNumber())) {
+            throw new RoomNotExistingException();
+        }
+        PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
+        Long id;
+        try{
+            id = Long.parseLong(idStr);
+        } catch (NumberFormatException e) {
+            throw new ElementNotExistingException();
+        }
+        Reservation updatedReservation = new Reservation(reservation, privateKey);
+        Reservation oldReservation;
+        try{
+            oldReservation = repository.findById(id).get();
+        }catch(NoSuchElementException e) {
+            throw new ElementNotExistingException();
+        }
+
+        if(!oldReservation.getHash().equals(updatedReservation.getHash())) {
+            throw new NoAccessException();
+        }
+
+        reservations.set(getReservationIndexById(id), updatedReservation);
+    }
+
+
+    public void deleteReservation(String idStr, String privateKeyStr) throws InvalidKeyException, NoAccessException, ElementNotExistingException {
+
+        Reservation reservation;
+        try{
+            Long id = Long.parseLong(idStr);
+            PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
+
+            reservation = repository.findById(id).get();
+            if(DataHandler.checkPrivateKey(privateKey, reservation)){
+                reservations.remove(reservation);
+                repository.delete(reservation);
+            }else{
+                throw new NoAccessException();
+            }
+        }catch(NoSuchElementException e) {
+            throw new ElementNotExistingException();
+        }
+    }
+
+    public List<ReservationPlain> getReservation(String publicKeyStr) throws InvalidKeyException {
+        PublicKey publicKey;
+        try{
+            publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
+        }catch(InvalidKeyException e) {throw new InvalidKeyException();}
+
+        List<ReservationPlain> reservationsReadable = new ArrayList<>();
+        for(Reservation reservation : reservations) {
+            ReservationPlain currentReservation = reservation.getReservationPlain(publicKey);
+            if(DataHandler.checkPublicKey(publicKey, currentReservation, reservation.getHash())) {
+                reservationsReadable.add(currentReservation);
+            }
+        }
+        return reservationsReadable;
+    }
+
+    public ReservationPlain getReservation(String idStr, String publicKeyStr) throws NoAccessException, ElementNotExistingException, InvalidKeyException {
+
+        Long id;
+        PublicKey publicKey;
+        try{
+            id = Long.parseLong(idStr);
+            publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
+        }catch(InvalidKeyException e) {throw new InvalidKeyException();}
+        catch(NumberFormatException e) {throw new ElementNotExistingException();}
+
+        int index = getReservationIndexById(id);
+        if(index == -1){
+            throw new ElementNotExistingException();
+        }
+        Reservation reservation = reservations.get(index);
+        ReservationPlain currentReservation = reservation.getReservationPlain(publicKey);
+        if(!DataHandler.checkPublicKey(publicKey, currentReservation, reservation.getHash())) {
+            throw new NoAccessException();
+        }
+        return currentReservation;
+    }
+
+    //End CRUD API
+
+    private boolean createEntryForRoomNumber(String roomNumber) {
+        for(int i = 0; i < reservations.size(); i++) {
+            if(reservations.get(i).getRoomNumber().equals(roomNumber)) {
+                roomReservationsHashmap.put(roomNumber, new ArrayList<>());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void loadRoomNumberIntoEntry(String roomNumber) {
+        for(int i = 0; i < reservations.size(); i++) {
+            if(reservations.get(i).getRoomNumber().equals(roomNumber)) {
+                List<ReservationRoomTime> tempList = roomReservationsHashmap.get(reservations.get(i).getRoomNumber());
+                tempList.add(reservations.get(i).getReservationRoomTime());
+                roomReservationsHashmap.put(reservations.get(i).getRoomNumber(), tempList);
+            }
+        }
+    }
+
+    public boolean checkRoomExists(String roomNumber) {
+        for(String s : roomNumbers) {
+            if(s.equals(roomNumber)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int getReservationIndexById(Long id) {
+        for(int i = 0; i < reservations.size(); i++) {
+            if(reservations.get(i).getId().equals(id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
