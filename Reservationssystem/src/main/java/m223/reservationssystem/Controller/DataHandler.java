@@ -91,7 +91,7 @@ public class DataHandler {
 
     public static byte[] getBytesFromStringWithChecking(String string) throws NotSupportedInput {
         if(string == null || string.length() > MaxLetters ||
-                string.codePoints().allMatch(cp -> cp >= 0x0 && cp <= 0x7FF)){
+                !string.codePoints().allMatch(cp -> cp >= 0x0 && cp <= 0x7FF)){
             throw new NotSupportedInput();
         }
 

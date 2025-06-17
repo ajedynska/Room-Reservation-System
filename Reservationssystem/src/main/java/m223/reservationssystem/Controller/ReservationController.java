@@ -37,7 +37,7 @@ public class ReservationController {
         roomNumbers.add("221A");
         roomNumbers.add("221B");
 
-        this.reservations = repository.findAll(); // ✅ funktioniert jetzt
+        this.reservations = repository.findAll();
         this.roomReservationsHashmap = new Hashtable<>();
     }
 
