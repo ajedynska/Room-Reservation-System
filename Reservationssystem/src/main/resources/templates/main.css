@@ -1,0 +1,312 @@
+:root {
+    --primary-color: #16697a;
+    --secondary-color: #489fb5;
+    --button-color: #ffa62b;
+    --button-hover-color: #fd9935;
+    --primary-text-color: #222222;
+    --secondary-text-color: #f4f4f4;
+    --card-color: #ffffff;
+    /*also for background*/
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background-color: var(--secondary-text-color);
+    color: var(--primary-text-color);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+header {
+    background-color: var(--primary-color);
+    padding: 1rem;
+    text-align: center;
+    color: var(--secondary-text-color);
+}
+
+footer {
+    background-color: var(--secondary-color);
+    padding: 1rem;
+    text-align: center;
+    color: var(--secondary-text-color);
+}
+
+header h1 {
+    margin: 0;
+}
+
+main {
+    flex: 1;
+    padding: 2rem;
+}
+
+.sort-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+.sort-bar select {
+    padding: 0.5rem;
+    border-radius: 5px;
+    border: 2px solid var(--primary-color);
+    background-color: var(--secondary-text-color);
+    color: var(--primary-text-color);
+    margin-left: 1rem;
+    margin-top: -0.25rem;
+}
+
+.sort-bar select:hover {
+    background-color: var(--secondary-color);
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    border: 2px solid var(--secondary-text-color);
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+    justify-content: center;
+}
+
+.room-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--card-color);
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+    cursor: pointer;
+    min-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.room-card:hover {
+    transform: scale(1.02);
+}
+
+.room-card h2 {
+    margin-top: 0;
+}
+
+.room-summary {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.room-details {
+    margin-top: 0.5rem;
+    border-top: 1px solid #ccc;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding-top: 0;
+    opacity: 0;
+    cursor: default;
+}
+
+.room-card.active .room-details {
+    max-height: 900px;
+    padding-top: 0.5rem;
+    opacity: 1;
+}
+
+.room-details input,
+.room-details button {
+    display: block;
+    margin-top: 0.5rem;
+    width: 100%;
+    padding: 0.4rem;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.room-details button {
+    background-color: var(--button-color);
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.room-details button:hover {
+    background-color: var(--button-hover-color);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.header-content input[type="text"] {
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    width: 500px;
+}
+
+.availability-dot {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
+    z-index: 2;
+}
+
+.available {
+    background-color: #3ec300;
+}
+
+.reserved {
+    background-color: #e53935;
+}
+
+.calendar-container {
+    margin-top: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 300px;
+    min-width: 600px;
+}
+
+.time-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.time-inputs label {
+    margin-right: 0.25rem;
+    font-weight: 500;
+    color: var(--primary-text-color);
+}
+
+.time-inputs input[type="time"] {
+    margin-right: 0rem;
+}
+
+.date-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.date-inputs label {
+    margin-right: 0.25rem;
+    font-weight: 500;
+    color: var(--primary-text-color);
+}
+
+.date-inputs input[type="date"] {
+    margin-right: 0rem;
+}
+
+.description-input {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.description-input label {
+    margin-right: 0.25rem;
+    font-weight: 500;
+    color: var(--primary-text-color);
+}
+
+.description-input input[type="text"] {
+    flex: 1;
+    padding: 0.4rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+}
+
+.participant-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.participant-inputs label {
+    margin-right: 0.25rem;
+    font-weight: 500;
+    color: var(--primary-text-color);
+}
+
+.participant-inputs input[type="text"] {
+    flex: 1;
+    padding: 0.4rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+}
+
+/*FullCalendar CSS*/
+/* Change calendar background */
+.fc {
+    background: var(--secondary-text-color);
+    border-radius: 8px;
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* Change header colors */
+.fc-toolbar-title {
+    color: var(--primary-text-color);
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Change event colors */
+.fc-event {
+    background-color: var(--secondary-color);
+    border: none;
+    color: #222;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    padding: 0.4rem;
+}
+
+/* Change time grid slot background */
+.fc-timegrid-slot {
+    background: #f4f4f4;
+}
+
+.fc .fc-toolbar-title {
+    font-size: 1.25em;
+    margin-left: 0.75rem;
+}
+
+.fc .fc-button-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-text-color);
+    color: var(--secondary-text-color);
+}
+
+.fc .fc-toolbar.fc-header-toolbar {
+    margin-bottom: 0em;
+}
