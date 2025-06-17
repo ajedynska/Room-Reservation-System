@@ -85,8 +85,8 @@ public class ReservationController {
         repository.save(reservations.getLast());
 
         Map<String, Object> response = new HashMap<>();
-        response.put("privateKey", DataHandler.getBase64FromPrivateKey(newKeyPair.getPrivate()));
-        response.put("publicKey", DataHandler.getBase64FromPublicKey(newKeyPair.getPublic()));
+        response.put("privateKey", DataHandler.getBase64FromKey(newKeyPair.getPrivate()));
+        response.put("publicKey", DataHandler.getBase64FromKey(newKeyPair.getPublic()));
         response.put("id", reservations.getLast().getId());
         return response;
     }

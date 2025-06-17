@@ -1,6 +1,5 @@
 package m223.reservationssystem.Controller;
 
-import m223.reservationssystem.Exception.NoAccessException;
 import m223.reservationssystem.Exception.NotSupportedInput;
 import m223.reservationssystem.Model.Reservation;
 import m223.reservationssystem.Model.ReservationPlain;
@@ -10,9 +9,7 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
-import java.math.BigInteger;
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.interfaces.RSAPrivateCrtKey;
@@ -27,7 +24,7 @@ import java.util.Base64;
 public class DataHandler {
     public static final DateTimeFormatter patternDate = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     public static final DateTimeFormatter patternTime = DateTimeFormatter.ofPattern("HH:mm:ss");
-    public static final int MaxLetters = 128;
+    public static final int MaxLetters = 122;
 
     public static byte[] generateHash(String roomNumber, ReservationRoomTime reservationRoomTime, String note, String participantList) {
         byte[] allByteArray = new byte[getBytesFromString(roomNumber).length + reservationRoomTime.getBytes().length + getBytesFromString(note).length + getBytesFromString(participantList).length];
@@ -102,13 +99,8 @@ public class DataHandler {
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
-    public static String getBase64FromPrivateKey(PrivateKey privateKey) {
-        byte[] keyBytes = privateKey.getEncoded();
-        return Base64.getEncoder().encodeToString(keyBytes);
-    }
-
-    public static String getBase64FromPublicKey(PublicKey publicKey) {
-        byte[] keyBytes = publicKey.getEncoded();
+    public static String getBase64FromKey(Key key) {
+        byte[] keyBytes = key.getEncoded();
         return Base64.getEncoder().encodeToString(keyBytes);
     }
 
