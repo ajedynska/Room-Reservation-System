@@ -19,14 +19,14 @@ import java.util.Map;
 
 
 @RestController
-@RequestMapping("/api/reservation")
+@RequestMapping("/api")
 public class ReservationApi {
 
     @Autowired
     private ReservationController controller;
 
-    @GetMapping("/room/{number}")
-    public List<ReservationRoomTime> getRoomReservationsNumber(@PathVariable String number) {
+    @GetMapping("/room/{number}") //works fine
+    public List<ReservationRoomTime> getRoomReservationsNumber(@PathVariable String number)  {
         if(controller.getReservationsRoom(number) != null) {
             return controller.getReservationsRoom(number);
         }else {
@@ -34,18 +34,18 @@ public class ReservationApi {
         }
     }
 
-    @GetMapping("/room/all")
+    @GetMapping("/room/all") //works fine
     public List<ReservationRoomTime> getAllRoomReservations() {
         return controller.getReservationsRoom();
     }
 
-    @GetMapping("/roomNumbers/all")
+    @GetMapping("/roomNumbers/all") //works fine
     public List<String> getAllRoomNumbers() {
         return controller.getAllRoomNumbers();
     }
 
     @PostMapping("/create")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.CREATED) //works fine
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation) {
         try{
             return controller.createNewReservation(newReservation);

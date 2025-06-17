@@ -5,7 +5,6 @@ import m223.reservationssystem.Exception.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 
 
@@ -17,9 +16,9 @@ public class Reservation {
     private String roomNumber;
     @Embedded
     private ReservationRoomTime reservationRoomTime;
-    private byte[] note; //max 128 byte
+    private byte[] note; //max 244 byte
     @Column(name="participantList")
-    private byte[] participantList; //max 128 byte
+    private byte[] participantList; //max 244 byte
     private byte[] hash; //exact 32 byte
 
 
