@@ -1,15 +1,22 @@
 package m223.reservationssystem.Model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import m223.reservationssystem.Controller.DataHandler;
 
 import java.nio.ByteBuffer;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+
 public class ReservationRoomTime {
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate reservationDate;
+
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime startTime;
+
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime endTime;
 
     public ReservationRoomTime(LocalDate reservationDate, LocalTime startTime, LocalTime endTime) {

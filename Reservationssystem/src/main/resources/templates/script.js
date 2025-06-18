@@ -109,7 +109,7 @@ async function createReservation(roomId) {
         participantList: participants
     };
 
-    const response = await fetch('/api/create', {
+    const response = await fetch('/api/reservation/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(reservation)
