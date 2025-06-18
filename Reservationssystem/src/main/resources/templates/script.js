@@ -87,3 +87,37 @@ function sortRooms() {
 
     setupRoomCardListeners();
 }
+
+async function createReservation(roomId) {
+    const date = document.getElementById('dateStart' + roomId)?.value;
+    const timeStart = document.getElementById('timeStart' + roomId)?.value;
+    const timeEnd = document.getElementById('timeEnd' + roomId)?.value;
+    const description = document.getElementById('description' + roomId)?.value;
+    const participants = document.getElementById('participants' + roomId)?.value;
+
+    const startDateTime = date && timeStart ? `${date}T${timeStart}` : null;
+    const endDateTime = date && timeEnd ? `${date}T${timeEnd}` : null;
+
+    const reservation = {
+        roomNumber: roomId,
+        reservationRoomTime: {
+            reservationDate: date,
+            startTime: timeStart,
+            endTime: timeEnd
+        },
+        note: description,
+        participantList: participants
+    };
+
+    const response = await fetch('/api/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reservation)
+    });
+
+    if (response.ok) {
+        alert('Reservation successful!');
+    } else {
+        alert('Reservation failed');
+    }
+}
