@@ -58,8 +58,6 @@ public class ReservationController {
         return currentRoomTimeList;
     }
 
-
-
     public List<ReservationRoomTime> getReservationsRoom() {
         List<ReservationRoomTime> tempList = new ArrayList<>();
         for(int i = 0; i < reservations.size(); i++) {
@@ -70,6 +68,20 @@ public class ReservationController {
 
     public List<String> getAllRoomNumbers() {
         return roomNumbers;
+    }
+
+    public String getPublicKeyFromPrivateKey(String privateKeyStr) throws InvalidKeyException {
+        PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
+        PublicKey publicKey = DataHandler.calculatePublicKey(privateKey);
+        return DataHandler.getBase64FromKey(publicKey);
+    }
+
+    public Map<String, Object> createKeyPair(){
+        KeyPair keyPair = DataHandler.generateKeyPair();
+        Map<String, Object> keyMap = new HashMap<>();
+        keyMap.put("privateKey", DataHandler.getBase64FromKey(keyPair.getPrivate()));
+        keyMap.put("publicKey", DataHandler.getBase64FromKey(keyPair.getPublic()));
+        return keyMap;
     }
 
     public Map<String, Object> createNewReservation(ReservationPlain newReservation) throws RoomNotExistingException, NotSupportedInput {
@@ -87,6 +99,26 @@ public class ReservationController {
         Map<String, Object> response = new HashMap<>();
         response.put("privateKey", DataHandler.getBase64FromKey(newKeyPair.getPrivate()));
         response.put("publicKey", DataHandler.getBase64FromKey(newKeyPair.getPublic()));
+        response.put("id", reservations.getLast().getId());
+        return response;
+    }
+
+    public Map<String, Object> createNewReservation(ReservationPlain newReservation, String privateKeyStr) throws RoomNotExistingException, NotSupportedInput, InvalidKeyException {
+        if(!checkRoomExists(newReservation.getRoomNumber())) {
+            throw new RoomNotExistingException();
+        }
+        PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
+        PublicKey publicKey = DataHandler.calculatePublicKey(privateKey);
+        try{
+            reservations.add(new Reservation(newReservation, privateKey));
+        }catch(InvalidKeyException ignored) {
+            return null;
+        }
+        repository.save(reservations.getLast());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("privateKey", DataHandler.getBase64FromKey(privateKey));
+        response.put("publicKey", DataHandler.getBase64FromKey(publicKey));
         response.put("id", reservations.getLast().getId());
         return response;
     }
