@@ -44,6 +44,15 @@ public class ReservationApi {
         return controller.getAllRoomNumbers();
     }
 
+    @PostMapping("/calculatePublicKey")
+    public String getPublicKeyFromPrivateKey(@RequestBody String privateKey) {
+        try{
+            return controller.getPublicKeyFromPrivateKey(privateKey);
+        }catch(InvalidKeyException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid private key");
+        }
+    }
+
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation) {
@@ -55,6 +64,19 @@ public class ReservationApi {
             throw  new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
 
+    }
+
+    @PostMapping("/createPrivateKey")
+    public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation, @RequestBody String privateKey){
+        try{
+            return controller.createNewReservation(newReservation, privateKey);
+        }catch(NotSupportedInput e){
+            throw  new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
+        }catch(RoomNotExistingException e){
+            throw  new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }catch (InvalidKeyException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
+        }
     }
 
     @PutMapping("/{id}")

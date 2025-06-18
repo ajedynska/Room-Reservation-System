@@ -102,15 +102,15 @@ public class DataHandler {
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
-    public static String getBase64FromPrivateKey(PrivateKey privateKey) {
-        byte[] keyBytes = privateKey.getEncoded();
+    public static String getBase64FromKey(Key key) {
+        byte[] keyBytes = key.getEncoded();
         return Base64.getEncoder().encodeToString(keyBytes);
     }
 
-    public static String getBase64FromPublicKey(PublicKey publicKey) {
-        byte[] keyBytes = publicKey.getEncoded();
-        return Base64.getEncoder().encodeToString(keyBytes);
-    }
+//    public static String getBase64FromPublicKey(PublicKey publicKey) {
+//        byte[] keyBytes = publicKey.getEncoded();
+//        return Base64.getEncoder().encodeToString(keyBytes);
+//    }
 
     public static PrivateKey getPrivateKeyFromBase64(String base64Key) throws InvalidKeyException {
         byte[] keyBytes = Base64.getDecoder().decode(base64Key);
