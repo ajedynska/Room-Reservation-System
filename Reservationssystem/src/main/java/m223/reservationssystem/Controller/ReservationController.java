@@ -58,8 +58,6 @@ public class ReservationController {
         return currentRoomTimeList;
     }
 
-
-
     public List<ReservationRoomTime> getReservationsRoom() {
         List<ReservationRoomTime> tempList = new ArrayList<>();
         for(int i = 0; i < reservations.size(); i++) {
@@ -76,6 +74,14 @@ public class ReservationController {
         PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
         PublicKey publicKey = DataHandler.calculatePublicKey(privateKey);
         return DataHandler.getBase64FromKey(publicKey);
+    }
+
+    public Map<String, Object> createKeyPair(){
+        KeyPair keyPair = DataHandler.generateKeyPair();
+        Map<String, Object> keyMap = new HashMap<>();
+        keyMap.put("privateKey", DataHandler.getBase64FromKey(keyPair.getPrivate()));
+        keyMap.put("publicKey", DataHandler.getBase64FromKey(keyPair.getPublic()));
+        return keyMap;
     }
 
     public Map<String, Object> createNewReservation(ReservationPlain newReservation) throws RoomNotExistingException, NotSupportedInput {

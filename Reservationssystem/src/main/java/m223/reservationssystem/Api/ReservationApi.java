@@ -39,12 +39,12 @@ public class ReservationApi {
         return controller.getReservationsRoom();
     }
 
-    @GetMapping("/roomNumbers/all") //works fine
+    @GetMapping("/room/numbers/all") //works fine
     public List<String> getAllRoomNumbers() {
         return controller.getAllRoomNumbers();
     }
 
-    @PostMapping("/calculatePublicKey")
+    @PostMapping("/key/calculate")
     public String getPublicKeyFromPrivateKey(@RequestBody String privateKey) {
         try{
             return controller.getPublicKeyFromPrivateKey(privateKey);
@@ -53,7 +53,12 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("/create")
+    @GetMapping("/key/create")
+    public Map<String, Object> createKeyPair() {
+        return controller.createKeyPair();
+    }
+
+    @PostMapping("reservation/create")
     @ResponseStatus(HttpStatus.CREATED) //works fine
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation) {
         try{
@@ -66,7 +71,7 @@ public class ReservationApi {
 
     }
 
-    @PostMapping("/createPrivateKey")
+    @PostMapping("/reservation/createWithPrivateKey")
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation, @RequestBody String privateKey){
         try{
             return controller.createNewReservation(newReservation, privateKey);
@@ -79,7 +84,7 @@ public class ReservationApi {
         }
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/reservation/{id}")
     @ResponseStatus(HttpStatus.OK)
     public void updateReservation(@RequestBody ReservationPlain newReservation, @RequestBody String privateKey, @PathVariable String id) {
 
@@ -96,7 +101,7 @@ public class ReservationApi {
         }
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/reservation/{id}")
     @ResponseStatus(HttpStatus.OK) //Works, does it crash with the wrong key?
     public void deleteReservation(@RequestBody String privateKey, @PathVariable String id) {
 
@@ -112,7 +117,7 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("/get/all") //works
+    @PostMapping("/reservation/get/all") //works
     public List<ReservationPlain> getReservations(@RequestBody String publicKey) {
         try{
             return controller.getReservation(publicKey);
@@ -121,7 +126,7 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("/get/{id}") //works
+    @PostMapping("/reservation/get/{id}") //works
     public ReservationPlain getReservations(@RequestBody String publicKey, @PathVariable String id) {
         try{
             return controller.getReservation(id, publicKey);
