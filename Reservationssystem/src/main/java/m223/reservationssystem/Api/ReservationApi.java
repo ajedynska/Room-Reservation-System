@@ -44,6 +44,11 @@ public class ReservationApi {
         return controller.getAllRoomNumbers();
     }
 
+    @GetMapping("/key/create")
+    public Map<String, Object> createKeyPair() {
+        return controller.createKeyPair();
+    }
+
     @PostMapping("/key/calculate")
     public String getPublicKeyFromPrivateKey(@RequestBody String privateKey) {
         try{
@@ -51,11 +56,6 @@ public class ReservationApi {
         }catch(InvalidKeyException e){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid private key");
         }
-    }
-
-    @GetMapping("/key/create")
-    public Map<String, Object> createKeyPair() {
-        return controller.createKeyPair();
     }
 
     @PostMapping("reservation/create")
@@ -86,10 +86,10 @@ public class ReservationApi {
 
     @PutMapping("/reservation/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public void updateReservation(@RequestBody ReservationPlain newReservation, @RequestBody String privateKey, @PathVariable String id) {
+    public void updateReservation(@RequestBody ReservationPlain updateReservation, @RequestBody String privateKey, @PathVariable String id) {
 
         try{
-            controller.updateReservation(id, privateKey, newReservation);
+            controller.updateReservation(id, privateKey, updateReservation);
         }
         catch (InvalidKeyException e){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
