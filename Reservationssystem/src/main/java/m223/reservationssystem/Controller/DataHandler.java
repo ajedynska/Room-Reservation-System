@@ -1,6 +1,5 @@
 package m223.reservationssystem.Controller;
 
-import m223.reservationssystem.Exception.NoAccessException;
 import m223.reservationssystem.Exception.NotSupportedInput;
 import m223.reservationssystem.Model.Reservation;
 import m223.reservationssystem.Model.ReservationPlain;
@@ -10,9 +9,7 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
-import java.math.BigInteger;
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.interfaces.RSAPrivateCrtKey;
@@ -63,7 +60,7 @@ public class DataHandler {
 
     public static byte[] encrypt(PrivateKey privateKey, byte[] data) throws InvalidKeyException {
         try{
-            Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+            Cipher cipher = Cipher.getInstance("RSA/ECB/NoPadding"); //RSA/ECB/NoPadding - RSA/ECB/PKCS1Padding
             cipher.init(Cipher.ENCRYPT_MODE, privateKey);
             return cipher.doFinal(data);
 
@@ -74,15 +71,28 @@ public class DataHandler {
     }
 
     public static byte[] decrypt(PublicKey publicKey, byte[] data) throws InvalidKeyException {
-        try{
-            Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+        try {
+            Cipher cipher = Cipher.getInstance("RSA/ECB/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, publicKey);
-            return cipher.doFinal(data);
-
-        }catch(IllegalBlockSizeException | NoSuchAlgorithmException | NoSuchPaddingException |
-               BadPaddingException ignored){
+            byte[] decrypted = cipher.doFinal(data);
+            return removeEmptyBytes(decrypted);
+        }catch(NoSuchAlgorithmException ignored) {
             return null;
+        }catch (NoSuchPaddingException |BadPaddingException | IllegalBlockSizeException e) {
+            throw new InvalidKeyException();
         }
+    }
+
+    private static byte[] removeEmptyBytes(byte[] input) {
+        for (int i = 0; i < 224; i++) { //224 = 256 - 32
+            if (input[i] != 0) {
+                return input;
+            }
+        }
+
+        byte[] result = new byte[32];
+        System.arraycopy(input, 224, result, 0, 32);
+        return result;
     }
 
     public static byte[] getBytesFromString(String string) {
@@ -106,11 +116,6 @@ public class DataHandler {
         byte[] keyBytes = key.getEncoded();
         return Base64.getEncoder().encodeToString(keyBytes);
     }
-
-//    public static String getBase64FromPublicKey(PublicKey publicKey) {
-//        byte[] keyBytes = publicKey.getEncoded();
-//        return Base64.getEncoder().encodeToString(keyBytes);
-//    }
 
     public static PrivateKey getPrivateKeyFromBase64(String base64Key) throws InvalidKeyException {
         byte[] keyBytes = Base64.getDecoder().decode(base64Key);
@@ -176,14 +181,13 @@ public class DataHandler {
     public static PublicKey calculatePublicKey(PrivateKey privateKey) throws InvalidKeyException {
         RSAPrivateCrtKey privateCrtKey = (RSAPrivateCrtKey) privateKey;
         RSAPublicKeySpec pubSpec = new RSAPublicKeySpec(privateCrtKey.getModulus(), privateCrtKey.getPublicExponent());
-        PublicKey publicKey = null;
         try{
             KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            publicKey = keyFactory.generatePublic(pubSpec);
+            PublicKey publicKey = keyFactory.generatePublic(pubSpec);
             return publicKey;
         } catch (NoSuchAlgorithmException ignored) {
         }catch(InvalidKeySpecException e){throw new InvalidKeyException();}
 
-        return publicKey;
+        return null;
     }
 }
