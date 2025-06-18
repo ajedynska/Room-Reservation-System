@@ -24,7 +24,7 @@ import java.util.Base64;
 public class DataHandler {
     public static final DateTimeFormatter patternDate = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     public static final DateTimeFormatter patternTime = DateTimeFormatter.ofPattern("HH:mm:ss");
-    public static final int MaxLetters = 122;
+    public static final int MaxLetters = 122; //128 without padding
 
     public static byte[] generateHash(String roomNumber, ReservationRoomTime reservationRoomTime, String note, String participantList) {
         byte[] allByteArray = new byte[getBytesFromString(roomNumber).length + reservationRoomTime.getBytes().length + getBytesFromString(note).length + getBytesFromString(participantList).length];
@@ -60,7 +60,7 @@ public class DataHandler {
 
     public static byte[] encrypt(PrivateKey privateKey, byte[] data) throws InvalidKeyException {
         try{
-            Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+            Cipher cipher = Cipher.getInstance("RSA/ECB/NoPadding"); //RSA/ECB/NoPadding - RSA/ECB/PKCS1Padding
             cipher.init(Cipher.ENCRYPT_MODE, privateKey);
             return cipher.doFinal(data);
 
@@ -72,14 +72,27 @@ public class DataHandler {
 
     public static byte[] decrypt(PublicKey publicKey, byte[] data) throws InvalidKeyException {
         try {
-            Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+            Cipher cipher = Cipher.getInstance("RSA/ECB/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, publicKey);
-            return cipher.doFinal(data);
+            byte[] decrypted = cipher.doFinal(data);
+            return removeEmptyBytes(decrypted);
         }catch(NoSuchAlgorithmException ignored) {
             return null;
         }catch (NoSuchPaddingException |BadPaddingException | IllegalBlockSizeException e) {
             throw new InvalidKeyException();
         }
+    }
+
+    private static byte[] removeEmptyBytes(byte[] input) {
+        for (int i = 0; i < 224; i++) { //224 = 256 - 32
+            if (input[i] != 0) {
+                return input;
+            }
+        }
+
+        byte[] result = new byte[32];
+        System.arraycopy(input, 224, result, 0, 32);
+        return result;
     }
 
     public static byte[] getBytesFromString(String string) {
@@ -151,7 +164,7 @@ public class DataHandler {
         }catch(InvalidKeyException e){
             return false;
         }
-        return Arrays.equals(hashBeforeDecrypted, hashCalc);
+        return hashBeforeDecrypted.equals(hashCalc); //returns false because hashBeforeDecrypted Array has his byte values in the last places of the array
     }
 
     public static boolean checkPrivateKey(PrivateKey privateKey, Reservation reservation) {
@@ -168,14 +181,13 @@ public class DataHandler {
     public static PublicKey calculatePublicKey(PrivateKey privateKey) throws InvalidKeyException {
         RSAPrivateCrtKey privateCrtKey = (RSAPrivateCrtKey) privateKey;
         RSAPublicKeySpec pubSpec = new RSAPublicKeySpec(privateCrtKey.getModulus(), privateCrtKey.getPublicExponent());
-        PublicKey publicKey = null;
         try{
             KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            publicKey = keyFactory.generatePublic(pubSpec);
+            PublicKey publicKey = keyFactory.generatePublic(pubSpec);
             return publicKey;
         } catch (NoSuchAlgorithmException ignored) {
         }catch(InvalidKeySpecException e){throw new InvalidKeyException();}
 
-        return publicKey;
+        return null;
     }
 }
