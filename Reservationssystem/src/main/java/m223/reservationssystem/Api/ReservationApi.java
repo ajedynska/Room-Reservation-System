@@ -39,12 +39,26 @@ public class ReservationApi {
         return controller.getReservationsRoom();
     }
 
-    @GetMapping("/roomNumbers/all") //works fine
+    @GetMapping("/room/numbers/all") //works fine
     public List<String> getAllRoomNumbers() {
         return controller.getAllRoomNumbers();
     }
 
-    @PostMapping("/create")
+    @GetMapping("/key/create")
+    public Map<String, Object> createKeyPair() {
+        return controller.createKeyPair();
+    }
+
+    @PostMapping("/key/calculate")
+    public String getPublicKeyFromPrivateKey(@RequestBody String privateKey) {
+        try{
+            return controller.getPublicKeyFromPrivateKey(privateKey);
+        }catch(InvalidKeyException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid private key");
+        }
+    }
+
+    @PostMapping("/reservation/create")
     @ResponseStatus(HttpStatus.CREATED) //works fine
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation) {
         try{
@@ -57,12 +71,25 @@ public class ReservationApi {
 
     }
 
-    @PutMapping("/{id}")
+    @PostMapping("/reservation/createWithPrivateKey")
+    public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation, @RequestBody String privateKey){
+        try{
+            return controller.createNewReservation(newReservation, privateKey);
+        }catch(NotSupportedInput e){
+            throw  new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
+        }catch(RoomNotExistingException e){
+            throw  new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }catch (InvalidKeyException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
+        }
+    }
+
+    @PutMapping("/reservation/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public void updateReservation(@RequestBody ReservationPlain newReservation, @RequestBody String privateKey, @PathVariable String id) {
+    public void updateReservation(@RequestBody ReservationPlain updateReservation, @RequestBody String privateKey, @PathVariable String id) {
 
         try{
-            controller.updateReservation(id, privateKey, newReservation);
+            controller.updateReservation(id, privateKey, updateReservation);
         }
         catch (InvalidKeyException e){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid key");
@@ -74,7 +101,7 @@ public class ReservationApi {
         }
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/reservation/{id}")
     @ResponseStatus(HttpStatus.OK) //Works, does it crash with the wrong key?
     public void deleteReservation(@RequestBody String privateKey, @PathVariable String id) {
 
@@ -90,7 +117,7 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("/get/all") //works
+    @PostMapping("/reservation/get/all") //works
     public List<ReservationPlain> getReservations(@RequestBody String publicKey) {
         try{
             return controller.getReservation(publicKey);
@@ -99,7 +126,7 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("/get/{id}") //works
+    @PostMapping("/reservation/get/{id}") //works
     public ReservationPlain getReservations(@RequestBody String publicKey, @PathVariable String id) {
         try{
             return controller.getReservation(id, publicKey);

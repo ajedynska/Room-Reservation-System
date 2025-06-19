@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="main.css">
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/main.css">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
-    <script src="script.js" defer></script>
+    <script src="/script.js" defer></script>
     <title>Rooms</title>
 </head>
 
@@ -29,24 +28,24 @@
     </div>
 
     <div class="room-grid" id="roomGrid">
-        <div class="room-card" data-room="101" data-type="classroom" data-availability="0">
+        <div class="room-card" data-room="101" data-type="meetingroom" data-availability="0">
             <span class="availability-dot available"></span>
             <div class="card-header">
                 <h2>Room 101</h2>
-                <p class="room-summary">Classroom - House 1</p>
+                <p class="room-summary">Meeting room - Building 1</p>
             </div>
             <div class="room-details">
                 <p>Modern equipment, smart screen</p>
                 <div class="calendar-container" id="calendar-101"></div>
                 <div class="date-inputs">
-                    <label for="dateStart101">Date:</label>
+                    <label>Date:</label>
                     <input type="date" id="dateStart101" />
                 </div>
                 <div class="time-inputs">
                     <label htmlFor="timeStart101">Start:</label>
-                    <input type="time" />
+                    <input type="time" id="timeStart101"/>
                     <label htmlFor="timeEnd101">End:</label>
-                    <input type="time" />
+                    <input type="time" id="timeEnd101"/>
                 </div>
                 <div class="description-input">
                     <label>Description:</label>
@@ -56,22 +55,22 @@
                     <label>Participants:</label>
                     <input type="text" id="participants101" placeholder="max 50 persons" />
                 </div>
-                <button onclick="event.stopPropagation(); alert('Reservation successful!')">Reserve</button>
+                <button onclick="event.stopPropagation(); createReservation('101')">Reserve</button>
             </div>
         </div>
 
-        <div class="room-card" data-room="202" data-type="classroom" data-availability="1">
+        <div class="room-card" data-room="202" data-type="meetingroom" data-availability="1">
             <span class="availability-dot reserved"></span>
             <div class="card-header">
                 <h2>Room 202</h2>
-                <p class="room-summary">Classroom - House 2</p>
+                <p class="room-summary">Meetingroom - Building 2</p>
             </div>
             <div class="room-details">
                 <p>Spacious, movable tables</p>
                 <div class="calendar-container" id="calendar-202"></div>
                 <input type="date" />
                 <input type="time" />
-                <button onclick="event.stopPropagation(); alert('Reservation successful!')">Reserve</button>
+                <button onclick="event.stopPropagation(); createReservation(202)">Reserve</button>
             </div>
         </div>
 
@@ -79,14 +78,14 @@
             <span class="availability-dot available"></span>
             <div class="card-header">
                 <h2>Room 303</h2>
-                <p class="room-summary">Computer room · House 3</p>
+                <p class="room-summary">Computer room - Building 3</p>
             </div>
             <div class="room-details">
                 <p>Computers, beamer.</p>
                 <div class="calendar-container" id="calendar-303"></div>
                 <input type="date" />
                 <input type="time" />
-                <button onclick="event.stopPropagation(); alert('Reservation successful!')">Reserve</button>
+                <button onclick="event.stopPropagation(); createReservation('303')">Reserve</button>
             </div>
         </div>
     </div>

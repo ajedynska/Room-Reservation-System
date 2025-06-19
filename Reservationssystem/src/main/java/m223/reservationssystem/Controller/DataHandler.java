@@ -24,7 +24,7 @@ import java.util.Base64;
 public class DataHandler {
     public static final DateTimeFormatter patternDate = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     public static final DateTimeFormatter patternTime = DateTimeFormatter.ofPattern("HH:mm:ss");
-    public static final int MaxLetters = 122; //128 without padding
+    public static final int MaxLetters = 128;
 
     public static byte[] generateHash(String roomNumber, ReservationRoomTime reservationRoomTime, String note, String participantList) {
         byte[] allByteArray = new byte[getBytesFromString(roomNumber).length + reservationRoomTime.getBytes().length + getBytesFromString(note).length + getBytesFromString(participantList).length];
@@ -164,7 +164,7 @@ public class DataHandler {
         }catch(InvalidKeyException e){
             return false;
         }
-        return hashBeforeDecrypted.equals(hashCalc); //returns false because hashBeforeDecrypted Array has his byte values in the last places of the array
+        return Arrays.equals(hashBeforeDecrypted, hashCalc);
     }
 
     public static boolean checkPrivateKey(PrivateKey privateKey, Reservation reservation) {
