@@ -29,6 +29,25 @@ public class ReservationRoomTime {
 
     }
 
+    public boolean checkIfTimeCorrect(){
+        return startTime.isBefore(endTime);
+    }
+
+    public boolean checkIfInFuture(){
+        if(reservationDate.isAfter(LocalDate.now())){
+            return true;
+        }else if(reservationDate.isEqual(LocalDate.now())){
+            return startTime.isAfter(endTime);
+        }else{
+            return false;
+        }
+    }
+
+    public boolean checkIfSimultaneously(ReservationRoomTime reservationRoomTime){
+        return (startTime.isAfter(reservationRoomTime.startTime) && startTime.isBefore(reservationRoomTime.endTime)) ||
+                (endTime.isAfter(reservationRoomTime.startTime) && endTime.isBefore(reservationRoomTime.endTime));
+    }
+
     @Override
     public String toString(){
         return "Date: " + getReservationDateToString() + ", Start Time: " + getStartTimeToString() + ", End Time:  " + getEndTimeToString();

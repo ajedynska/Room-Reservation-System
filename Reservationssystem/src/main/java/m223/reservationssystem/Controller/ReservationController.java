@@ -11,10 +11,7 @@ import m223.reservationssystem.Repository.ReservationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
-import java.security.InvalidKeyException;
-import java.security.KeyPair;
-import java.security.PrivateKey;
-import java.security.PublicKey;
+import java.security.*;
 import java.util.*;
 
 @Controller
@@ -85,48 +82,57 @@ public class ReservationController {
     }
 
     public Map<String, Object> createNewReservation(ReservationPlain newReservation) throws RoomNotExistingException, NotSupportedInput {
-        if(!checkRoomExists(newReservation.getRoomNumber())) {
-            throw new RoomNotExistingException();
-        }
-        KeyPair newKeyPair = DataHandler.generateKeyPair();
         try{
-            reservations.add(new Reservation(newReservation, newKeyPair.getPrivate()));
-        }catch(InvalidKeyException ignored) {
-            return null;
-        }
-        repository.save(reservations.getLast());
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("privateKey", DataHandler.getBase64FromKey(newKeyPair.getPrivate()));
-        response.put("publicKey", DataHandler.getBase64FromKey(newKeyPair.getPublic()));
-        response.put("id", reservations.getLast().getId());
-        return response;
+            return createNewReservation(newReservation, DataHandler.generateKeyPair());
+        }catch(InvalidKeyException ignored){return null;  }
     }
 
     public Map<String, Object> createNewReservation(ReservationPlain newReservation, String privateKeyStr) throws RoomNotExistingException, NotSupportedInput, InvalidKeyException {
-        if(!checkRoomExists(newReservation.getRoomNumber())) {
-            throw new RoomNotExistingException();
-        }
         PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
         PublicKey publicKey = DataHandler.calculatePublicKey(privateKey);
+        KeyPair keyPair = new KeyPair(publicKey, privateKey);
+        return createNewReservation(newReservation, keyPair);
+    }
+
+    private Map<String, Object> createNewReservation(ReservationPlain newReservation, KeyPair currentKeyPair) throws RoomNotExistingException, NotSupportedInput, InvalidKeyException {
+        checkIfReservationIsValid(newReservation);
         try{
-            reservations.add(new Reservation(newReservation, privateKey));
+            reservations.add(new Reservation(newReservation, currentKeyPair.getPrivate()));
         }catch(InvalidKeyException ignored) {
             return null;
         }
         repository.save(reservations.getLast());
 
         Map<String, Object> response = new HashMap<>();
-        response.put("privateKey", DataHandler.getBase64FromKey(privateKey));
-        response.put("publicKey", DataHandler.getBase64FromKey(publicKey));
+        response.put("privateKey", DataHandler.getBase64FromKey(currentKeyPair.getPrivate()));
+        response.put("publicKey", DataHandler.getBase64FromKey(currentKeyPair.getPublic()));
         response.put("id", reservations.getLast().getId());
         return response;
     }
 
-    public void updateReservation(String idStr, String privateKeyStr, ReservationPlain reservation) throws RoomNotExistingException, InvalidKeyException, ElementNotExistingException, NoAccessException, NotSupportedInput {
-        if(!checkRoomExists(reservation.getRoomNumber())) {
+    private boolean checkIfRoomIsReserved(ReservationPlain reservation){
+        for(int i = 0; i < getReservationsRoom(reservation.getRoomNumber()).size(); i++){
+            if(getReservationsRoom(reservation.getRoomNumber()).get(i).checkIfSimultaneously(reservation.getReservationRoomTime())){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void checkIfReservationIsValid(ReservationPlain reservationPlain) throws NotSupportedInput, RoomNotExistingException {
+        if(!checkRoomExists(reservationPlain.getRoomNumber())) {
             throw new RoomNotExistingException();
         }
+        if(checkIfRoomIsReserved(reservationPlain)) {
+            throw new NotSupportedInput();
+        }
+        if(!reservationPlain.getReservationRoomTime().checkIfTimeCorrect() || !reservationPlain.getReservationRoomTime().checkIfInFuture()){
+            throw new NotSupportedInput();
+        }
+    }
+
+    public void updateReservation(String idStr, String privateKeyStr, ReservationPlain reservation) throws RoomNotExistingException, InvalidKeyException, ElementNotExistingException, NoAccessException, NotSupportedInput {
+        checkIfReservationIsValid(reservation);
         PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
         Long id;
         try{
