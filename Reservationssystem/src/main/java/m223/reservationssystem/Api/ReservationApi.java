@@ -55,7 +55,7 @@ public class ReservationApi {
         }
     }
 
-    @PostMapping("reservation/create")
+    @PostMapping("/reservation/create")
     @ResponseStatus(HttpStatus.CREATED) //works fine
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation) {
         try{
