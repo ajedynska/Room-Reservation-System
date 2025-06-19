@@ -110,27 +110,6 @@ public class ReservationController {
         return response;
     }
 
-    private boolean checkIfRoomIsReserved(ReservationPlain reservation){
-        for(int i = 0; i < getReservationsRoom(reservation.getRoomNumber()).size(); i++){
-            if(getReservationsRoom(reservation.getRoomNumber()).get(i).checkIfSimultaneously(reservation.getReservationRoomTime())){
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private void checkIfReservationIsValid(ReservationPlain reservationPlain) throws NotSupportedInput, RoomNotExistingException {
-        if(!checkRoomExists(reservationPlain.getRoomNumber())) {
-            throw new RoomNotExistingException();
-        }
-        if(checkIfRoomIsReserved(reservationPlain)) {
-            throw new NotSupportedInput();
-        }
-        if(!reservationPlain.getReservationRoomTime().checkIfTimeCorrect() || !reservationPlain.getReservationRoomTime().checkIfInFuture()){
-            throw new NotSupportedInput();
-        }
-    }
-
     public void updateReservation(String idStr, String privateKeyStr, ReservationPlain reservation) throws RoomNotExistingException, InvalidKeyException, ElementNotExistingException, NoAccessException, NotSupportedInput {
         checkIfReservationIsValid(reservation);
         PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
@@ -140,17 +119,19 @@ public class ReservationController {
         } catch (NumberFormatException e) {
             throw new ElementNotExistingException();
         }
-        Reservation updatedReservation = new Reservation(reservation, privateKey);
+
         Reservation oldReservation;
         try{
             oldReservation = repository.findById(id).get();
+
         }catch(NoSuchElementException e) {
             throw new ElementNotExistingException();
         }
 
-        if(!oldReservation.getHash().equals(updatedReservation.getHash())) {
-            throw new NoAccessException();
-        }
+        if(!DataHandler.checkPrivateKey(privateKey, oldReservation)) {throw new NoAccessException();}
+
+        Reservation updatedReservation = new Reservation(reservation, privateKey);
+        updatedReservation.setId(oldReservation.getId());
 
         reservations.set(getReservationIndexById(id), updatedReservation);
     }
@@ -232,6 +213,27 @@ public class ReservationController {
                 tempList.add(reservations.get(i).getReservationRoomTime());
                 roomReservationsHashmap.put(reservations.get(i).getRoomNumber(), tempList);
             }
+        }
+    }
+
+    private boolean checkIfRoomIsReserved(ReservationPlain reservation){
+        for(int i = 0; i < getReservationsRoom(reservation.getRoomNumber()).size(); i++){
+            if(getReservationsRoom(reservation.getRoomNumber()).get(i).checkIfSimultaneously(reservation.getReservationRoomTime())){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void checkIfReservationIsValid(ReservationPlain reservationPlain) throws NotSupportedInput, RoomNotExistingException {
+        if(!checkRoomExists(reservationPlain.getRoomNumber())) {
+            throw new RoomNotExistingException();
+        }
+        if(!checkIfRoomIsReserved(reservationPlain)) {
+            throw new NotSupportedInput();
+        }
+        if(!reservationPlain.getReservationRoomTime().checkIfTimeCorrect() || !reservationPlain.getReservationRoomTime().checkIfInFuture()){
+            throw new NotSupportedInput();
         }
     }
 
