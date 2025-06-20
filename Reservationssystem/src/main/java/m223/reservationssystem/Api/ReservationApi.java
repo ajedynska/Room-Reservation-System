@@ -60,7 +60,7 @@ public class ReservationApi {
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlain newReservation) {
         try{
             return controller.createNewReservation(newReservation);
-        }catch(NotSupportedInput e){
+        }catch(NotSupportedInput | InvalidDateTimeException e){
             throw  new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
         }catch(RoomNotExistingException e){
             throw  new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
@@ -72,7 +72,7 @@ public class ReservationApi {
     public Map<String, Object> createNewReservation(@RequestBody ReservationPlainWithKey newReservationWithKey) {
         try{
             return controller.createNewReservation(newReservationWithKey.getReservationPlain(), newReservationWithKey.getKey());
-        }catch(NotSupportedInput e){
+        }catch(NotSupportedInput | InvalidDateTimeException e){
             throw  new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
         }catch(RoomNotExistingException e){
             throw  new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
@@ -93,7 +93,7 @@ public class ReservationApi {
         }
         catch(RoomNotExistingException | ElementNotExistingException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        }catch (NotSupportedInput | NoAccessException e){
+        }catch (NotSupportedInput | NoAccessException | InvalidDateTimeException e){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
         }
     }

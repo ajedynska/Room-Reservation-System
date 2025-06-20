@@ -118,28 +118,26 @@ public class DataHandler {
     }
 
     public static PrivateKey getPrivateKeyFromBase64(String base64Key) throws InvalidKeyException {
-        byte[] keyBytes = Base64.getDecoder().decode(base64Key);
-        PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);
-        KeyFactory keyFactory = null;
         try{
-            keyFactory = KeyFactory.getInstance("RSA");
-        }catch(NoSuchAlgorithmException ignored){}
-        try{
+            byte[] keyBytes = Base64.getDecoder().decode(base64Key);
+            PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);
+            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
             return keyFactory.generatePrivate(keySpec);
-        }catch(InvalidKeySpecException e){throw new InvalidKeyException();}
-
+        }catch(NoSuchAlgorithmException ignored){return null;}
+        catch( Exception e){throw new InvalidKeyException();}
     }
 
     public static PublicKey getPublicKeyFromBase64(String base64Key) throws InvalidKeyException {
-        byte[] keyBytes = Base64.getDecoder().decode(base64Key);
-        X509EncodedKeySpec keySpec = new X509EncodedKeySpec(keyBytes);
-        KeyFactory keyFactory = null;
         try{
-            keyFactory = KeyFactory.getInstance("RSA");
-        }catch(NoSuchAlgorithmException ignored){}
-        try{
+            byte[] keyBytes = Base64.getDecoder().decode(base64Key);
+            X509EncodedKeySpec keySpec = new X509EncodedKeySpec(keyBytes);
+            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
             return keyFactory.generatePublic(keySpec);
-        }catch(InvalidKeySpecException e){throw new InvalidKeyException();}
+        }catch(NoSuchAlgorithmException ignored) {
+            return null;
+        }catch(Exception e) {
+            throw new InvalidKeyException();
+        }
     }
 
     public static boolean checkPublicKey(PublicKey publicKey, ReservationPlain reservationPlain, byte[] hashBefore) {
