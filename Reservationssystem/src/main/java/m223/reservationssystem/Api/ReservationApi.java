@@ -23,7 +23,7 @@ public class ReservationApi {
     private ReservationController controller;
 
     @GetMapping("room/{number}") //works fine
-    public List<ReservationRoomTime> getRoomReservationsNumber(@PathVariable String number)  {
+    public List<ReservationRoomTimeWithId> getRoomReservationsNumber(@PathVariable String number)  {
         try {
             return controller.getReservationsRoom(number);
         }catch (RoomNotExistingException e){
@@ -32,7 +32,7 @@ public class ReservationApi {
     }
 
     @GetMapping("room/all") //works fine
-    public List<ReservationRoomTime> getAllRoomReservations() {
+    public List<ReservationRoomTimeWithId> getAllRoomReservations() {
         return controller.getReservationsRoom();
     }
 
