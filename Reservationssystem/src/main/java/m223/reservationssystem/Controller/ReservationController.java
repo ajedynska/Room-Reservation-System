@@ -162,12 +162,10 @@ public class ReservationController {
     public ReservationPlain getReservation(String idStr, String publicKeyStr) throws NoAccessException, ElementNotExistingException, InvalidKeyException {
 
         Long id;
-        PublicKey publicKey;
+        PublicKey publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
         try{
             id = Long.parseLong(idStr);
-            publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
-        }catch(InvalidKeyException e) {throw new InvalidKeyException();}
-        catch(NumberFormatException e) {throw new ElementNotExistingException();}
+        } catch(NumberFormatException e) {throw new ElementNotExistingException();}
 
         int index = getReservationIndexById(id);
         if(index == -1){
