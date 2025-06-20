@@ -3,8 +3,6 @@ import jakarta.persistence.*;
 import m223.reservationssystem.Controller.DataHandler;
 import m223.reservationssystem.Exception.*;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.security.*;
 
 
@@ -59,6 +57,10 @@ public class Reservation {
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getRoomNumber() {

@@ -42,7 +42,6 @@ public class DataHandler {
             digest = MessageDigest.getInstance("SHA-256");
             return digest.digest(combined);
         }catch(NoSuchAlgorithmException e){
-            e.printStackTrace();
             return null;
         }
     }
@@ -147,7 +146,7 @@ public class DataHandler {
         byte[] hashCalc;
         try{
             hashBeforeDecrypted = DataHandler.decrypt(publicKey, hashBefore);
-            hashCalc = DataHandler.generateHash(reservationPlain.getRoomNumber(), reservationPlain.getReservationRoomTime(), reservationPlain.getNote(), reservationPlain.getParticipantList());
+            hashCalc = DataHandler.generateHash(reservationPlain.getRoomNumber(), reservationPlain.getReservationRoomTime(), reservationPlain.getNote(), reservationPlain.getParticipantList()); //does not work
         }catch(InvalidKeyException e){
             return false;
         }
@@ -155,16 +154,8 @@ public class DataHandler {
     }
 
     public static boolean checkPublicKey(PublicKey publicKey, Reservation reservation) {
-        byte[] hashBeforeDecrypted;
-        byte[] hashCalc;
-        try{
-            hashBeforeDecrypted = DataHandler.decrypt(publicKey, reservation.getHash());
-            ReservationPlain reservationPlain = reservation.getReservationPlain(publicKey);
-            hashCalc = DataHandler.generateHash(reservationPlain.getRoomNumber(), reservationPlain.getReservationRoomTime(), reservationPlain.getNote(), reservationPlain.getParticipantList());
-        }catch(InvalidKeyException e){
-            return false;
-        }
-        return Arrays.equals(hashBeforeDecrypted, hashCalc);
+        ReservationPlain reservationPlain = reservation.getReservationPlain(publicKey);
+        return checkPublicKey(publicKey, reservationPlain, reservation.getHash());
     }
 
     public static boolean checkPrivateKey(PrivateKey privateKey, Reservation reservation) {
