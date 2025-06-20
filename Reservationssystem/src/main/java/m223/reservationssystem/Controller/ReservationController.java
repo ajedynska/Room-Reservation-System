@@ -146,11 +146,11 @@ public class ReservationController {
         PublicKey publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
 
         List<Map<String, Object>> reservationsReadable = new ArrayList<>();
-        for(Reservation reservation : reservations) {
-            ReservationPlain currentReservation = reservation.getReservationPlain(publicKey);
-            if(DataHandler.checkPublicKey(publicKey, currentReservation, reservation.getHash())) {
+        for(int i = 0; i < reservations.size(); i++) {
+            ReservationPlain currentReservation = reservations.get(i).getReservationPlain(publicKey);
+            if(DataHandler.checkPublicKey(publicKey, currentReservation, reservations.get(i).getHash())) {
                 Map<String, Object> map = new HashMap<>();
-                map.put("id", reservation.getId());
+                map.put("id", reservations.get(i).getId());
                 map.put("reservation", currentReservation);
                 reservationsReadable.add(map);
             }
