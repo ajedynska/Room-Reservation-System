@@ -122,8 +122,8 @@ function sortRooms() {
 
 async function createReservation(roomId) {
     const date = document.getElementById('dateStart' + roomId)?.value;
-    const timeStart = padTime(document.getElementById('timeStart' + roomId)?.value);
-    const timeEnd = padTime(document.getElementById('timeEnd' + roomId)?.value);
+    const timeStart = document.getElementById('timeStart' + roomId)?.value;
+    const timeEnd = document.getElementById('timeEnd' + roomId)?.value;
     const description = document.getElementById('description' + roomId)?.value;
     const participants = document.getElementById('participants' + roomId)?.value;
 
@@ -199,14 +199,14 @@ async function loadReservationsForRoom(roomId) {
         }
 
         return reservations.map(r => {
-            const start = padTime(r.startTime);
-            const end = padTime(r.endTime);
+            const start = r.startTime;
+            const end = r.endTime;
             const date = r.reservationDate;
 
             const match = allRes.find(ar => {
                     const arDate = ar.reservation.reservationRoomTime.reservationDate;
-                    const arStart = padTime(ar.reservation.reservationRoomTime.startTime);
-                    const arEnd = padTime(ar.reservation.reservationRoomTime.endTime);
+                    const arStart = ar.reservation.reservationRoomTime.startTime;
+                    const arEnd = ar.reservation.reservationRoomTime.endTime;
                     return (
                         String(ar.reservation.roomNumber) === String(roomId) &&
                         arDate === date &&
@@ -214,9 +214,10 @@ async function loadReservationsForRoom(roomId) {
                         arEnd === end
                     );
             });
+            console.log(r, match);
 
             return {
-                id: match && match.id !=null ? match.id : undefined,
+                id: match && match.id !=null ? match.id : r.id,
                 title: 'Reserved',
                 start: `${r.reservationDate}T${r.startTime}`,
                 end: `${r.reservationDate}T${r.endTime}`
@@ -239,8 +240,8 @@ async function editReservation(roomId) {
         roomNumber: roomId,
         reservationRoomTime: {
             reservationDate: document.getElementById('dateStart' + roomId).value,
-            startTime: padTime(document.getElementById('timeStart' + roomId).value),
-            endTime: padTime(document.getElementById('timeEnd' + roomId).value)
+            startTime: document.getElementById('timeStart' + roomId).value,
+            endTime: document.getElementById('timeEnd' + roomId).value
         },
         note: document.getElementById('description' + roomId).value,
         participantList: document.getElementById('participants' + roomId).value
@@ -264,14 +265,6 @@ async function deleteReservation(roomId) {
     await loadReservationsForRoom(roomId);
 }
 
-function padTime(t) {
-    if (!t) return "";
-    if (t.length === 5) return t + ":00";
-    if (t.length === 8) return t;
-    const parts = t.split(":");
-    if (parts.length === 2) return t + ":00";
-    return t;
-    }
 
 
 
