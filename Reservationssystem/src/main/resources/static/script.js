@@ -22,7 +22,7 @@ function updateReserveButtons() {
         } else if (isPublicKey(keyInput)) {
             setInputsDisabled(roomId, true);
         } else {
-            setInputsDisabled(roomId, true); // Private Key: erst nach Edit freigeben
+            setInputsDisabled(roomId, true);
         }
     });
 }
