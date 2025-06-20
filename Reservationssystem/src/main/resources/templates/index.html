@@ -50,11 +50,11 @@
                 </div>
                 <div class="description-input">
                     <label for="description101">Description:</label>
-                    <input type="text" id="description101" placeholder="max 128 characters" required/>
+                    <input type="text" id="description101" placeholder="max 128 characters" maxlength="128" required/>
                 </div>
                 <div class="participant-inputs">
                     <label for="participants101">Participants:</label>
-                    <input type="text" id="participants101" placeholder="max 128 characters" required/>
+                    <input type="text" id="participants101" placeholder="max 128 characters" maxlength="128" required/>
                 </div>
                 <div class="button-row">
                     <button id="delete101" onclick="event.stopPropagation(); deleteReservation('101')" disabled>Delete</button>
@@ -65,8 +65,8 @@
             </div>
         </div>
 
-        <div class="room-card" data-room="202" data-type="meetingroom" data-availability="1">
-            <span class="availability-dot reserved"></span>
+        <div class="room-card" data-room="202" data-type="meetingroom" data-availability="0">
+            <span class="availability-dot available"></span>
             <div class="card-header">
                 <h2>Room 202</h2>
                 <p class="room-summary">Meeting room - Building 2</p>
@@ -86,13 +86,17 @@
                 </div>
                 <div class="description-input">
                     <label for="description202">Description:</label>
-                    <input type="text" id="description202" placeholder="max 128 characters" required/>
+                    <input type="text" id="description202" placeholder="max 128 characters" maxlength="128" required/>
                 </div>
                 <div class="participant-inputs">
                     <label for="participants202">Participants:</label>
-                    <input type="text" id="participants202" placeholder="max 128 characters" required/>
+                    <input type="text" id="participants202" placeholder="max 128 characters" maxlength="128" required/>
                 </div>
-                <button onclick="event.stopPropagation(); createReservation(202)">Reserve</button>
+                <div class="button-row">
+                    <button id="delete202" onclick="event.stopPropagation(); deleteReservation('202')" disabled>Delete</button>
+                    <button id="edit202" onclick="event.stopPropagation(); editReservation('202')" disabled>Edit</button>
+                    <button onclick="event.stopPropagation(); createReservation('202')">Reserve</button>
+                </div>
             </div>
         </div>
 
@@ -117,13 +121,17 @@
                 </div>
                 <div class="description-input">
                     <label for="description303">Description:</label>
-                    <input type="text" id="description303" placeholder="max 128 characters" required/>
+                    <input type="text" id="description303" placeholder="max 128 characters" maxlength="128" required/>
                 </div>
                 <div class="participant-inputs">
                     <label for="participants303">Participants:</label>
-                    <input type="text" id="participants303" placeholder="max 128 characters" required/>
+                    <input type="text" id="participants303" placeholder="max 128 characters" maxlength="128" required/>
                 </div>
-                <button onclick="event.stopPropagation(); createReservation('303')">Reserve</button>
+                <div class="button-row">
+                    <button id="delete303" onclick="event.stopPropagation(); deleteReservation('303')" disabled>Delete</button>
+                    <button id="edit303" onclick="event.stopPropagation(); editReservation('303')" disabled>Edit</button>
+                    <button onclick="event.stopPropagation(); createReservation('303')">Reserve</button>
+                </div>
             </div>
         </div>
     </div>
