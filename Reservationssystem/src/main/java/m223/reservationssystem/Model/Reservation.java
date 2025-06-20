@@ -52,8 +52,10 @@ public class Reservation {
             note = DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.note));
             participantList = DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.participantList));
             return new ReservationPlain(roomNumber, reservationRoomTime, note, participantList);
-        } catch (InvalidKeyException ignored) {
-            return null;
+        }catch(InvalidKeyException ignored) {
+            note = "!!!!invalid key!!!!";
+            participantList = "!!!!invalid key!!!!";
+            return new ReservationPlain(roomNumber, reservationRoomTime, note, participantList);
         }
     }
 
