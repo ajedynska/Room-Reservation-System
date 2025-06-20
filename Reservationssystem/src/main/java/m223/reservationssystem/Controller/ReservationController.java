@@ -146,7 +146,7 @@ public class ReservationController {
 
             reservation = repository.findById(id).get();
             if(DataHandler.checkPrivateKey(privateKey, reservation)){
-                reservations.remove(reservation);
+                reservations.remove(getReservationIndexById(id));
                 repository.delete(reservation);
             }else{
                 throw new NoAccessException();
