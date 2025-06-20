@@ -22,8 +22,8 @@ import java.util.Arrays;
 import java.util.Base64;
 
 public class DataHandler {
-    public static final DateTimeFormatter patternDate = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-    public static final DateTimeFormatter patternTime = DateTimeFormatter.ofPattern("HH:mm:ss");
+    public static final DateTimeFormatter patternDate = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    public static final DateTimeFormatter patternTime = DateTimeFormatter.ofPattern("HH:mm");
     public static final int MaxLetters = 128;
 
     public static byte[] generateHash(String roomNumber, ReservationRoomTime reservationRoomTime, String note, String participantList) {

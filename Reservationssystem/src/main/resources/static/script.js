@@ -38,11 +38,12 @@ function setupRoomCardListeners() {
                                         return;
                                     }
                                     const eventId = info.event.id;
+                                    console.log(eventId);
                                     if (!eventId) {
                                         alert('No reservation ID found for this event.');
                                         return;
                                     }
-                                    // Public Key berechnen
+
                                     const pubKeyResp = await fetch('/api/key/calculate', {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json' },
@@ -170,27 +171,62 @@ async function loadReservationsForRoom(roomId) {
     const response = await fetch(`/api/room/${roomId}`);
     if (!response.ok) return [];
     const reservations = await response.json();
-    const allResResp = await fetch('/api/reservation/all');
-    const allRes = allResResp.ok ? await allResResp.json() : [];
-    return reservations.map(r => {
-        const start = padTime(r.startTime);
-        const end = padTime(r.endTime);
-        const match = allRes.find(ar =>
-            ar.roomNumber === roomId &&
-            ar.reservationRoomTime.reservationDate === r.reservationDate &&
-            padTime(ar.reservationRoomTime.startTime) === start &&
-            padTime(ar.reservationRoomTime.endTime) === end
-        );
-        return {
-            id: match && match.id ? match.id : null,
-            title: 'Reserved',
-            start: `${r.reservationDate}T${r.startTime}`,
-            end: `${r.reservationDate}T${r.endTime}`
-        };
-    });
+
+    const privateKey = document.getElementById('keyBox').value.trim();
+    let allRes = [];
+    if (privateKey) {
+        const pubKeyResp = await fetch('/api/key/calculate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: privateKey
+        });
+        if (pubKeyResp.ok) {
+            const publicKey = await pubKeyResp.text();
+            const allResResp = await fetch('/api/reservation/get/all', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: publicKey
+            });
+            if (allResResp.ok) {
+                allRes = await allResResp.json();
+            }
+        }
+
+        return reservations.map(r => {
+            const start = padTime(r.startTime);
+            const end = padTime(r.endTime);
+            const date = r.reservationDate;
+
+            const match = allRes.find(ar => {
+                    const arDate = ar.reservation.reservationRoomTime.reservationDate;
+                    const arStart = padTime(ar.reservation.reservationRoomTime.startTime);
+                    const arEnd = padTime(ar.reservation.reservationRoomTime.endTime);
+                    return (
+                        String(ar.reservation.roomNumber) === String(roomId) &&
+                        arDate === date &&
+                        arStart === start &&
+                        arEnd === end
+                    );
+            });
+
+            return {
+                id: match && match.id !=null ? match.id : undefined,
+                title: 'Reserved',
+                start: `${r.reservationDate}T${r.startTime}`,
+                end: `${r.reservationDate}T${r.endTime}`
+            };
+        });
+    }
+    return reservations.map(r => ({
+        id: r.id,
+        title: 'Reserved',
+        start: `${r.reservationDate}T${r.startTime}`,
+        end: `${r.reservationDate}T${r.endTime}`
+    }));
 }
 
 function padTime(t) {
     return t && t.length === 5 ? t + ":00" : t;
-}
+    }
+
 

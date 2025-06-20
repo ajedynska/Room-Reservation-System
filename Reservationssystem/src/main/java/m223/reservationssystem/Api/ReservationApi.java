@@ -3,6 +3,7 @@ package m223.reservationssystem.Api;
 import m223.reservationssystem.Controller.ReservationController;
 import m223.reservationssystem.Exception.*;
 import m223.reservationssystem.Model.*;
+import m223.reservationssystem.Model.Wrapper.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -114,7 +115,7 @@ public class ReservationApi {
     }
 
     @PostMapping("reservation/get/all") //works
-    public List<ReservationPlain> getReservations(@RequestBody String publicKey) {
+    public List<Map<String, Object>> getReservations(@RequestBody String publicKey) {
         try{
             return controller.getReservation(publicKey);
         }catch (InvalidKeyException e){

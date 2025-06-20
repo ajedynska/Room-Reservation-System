@@ -156,17 +156,20 @@ public class ReservationController {
         }
     }
 
-    public List<ReservationPlain> getReservation(String publicKeyStr) throws InvalidKeyException {
+    public List<Map<String, Object>> getReservation(String publicKeyStr) throws InvalidKeyException {
         PublicKey publicKey;
         try{
             publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
         }catch(InvalidKeyException e) {throw new InvalidKeyException();}
 
-        List<ReservationPlain> reservationsReadable = new ArrayList<>();
+        List<Map<String, Object>> reservationsReadable = new ArrayList<>();
         for(Reservation reservation : reservations) {
             ReservationPlain currentReservation = reservation.getReservationPlain(publicKey);
             if(DataHandler.checkPublicKey(publicKey, currentReservation, reservation.getHash())) {
-                reservationsReadable.add(currentReservation);
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", reservation.getId());
+                map.put("reservation", currentReservation);
+                reservationsReadable.add(map);
             }
         }
         return reservationsReadable;
