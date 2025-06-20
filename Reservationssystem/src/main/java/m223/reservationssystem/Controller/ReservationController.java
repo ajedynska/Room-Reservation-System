@@ -1,9 +1,8 @@
 package m223.reservationssystem.Controller;
 
 import m223.reservationssystem.Exception.*;
-import m223.reservationssystem.Model.Reservation;
-import m223.reservationssystem.Model.ReservationPlain;
-import m223.reservationssystem.Model.ReservationRoomTime;
+import m223.reservationssystem.Model.*;
+import m223.reservationssystem.Model.Wrapper.*;
 import m223.reservationssystem.Repository.ReservationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -34,7 +33,7 @@ public class ReservationController {
 
     //Start CRUD API
 
-    public List<ReservationRoomTime> getReservationsRoom(String roomNumber) throws RoomNotExistingException {
+    public List<ReservationRoomTimeWithId> getReservationsRoom(String roomNumber) throws RoomNotExistingException {
         if(roomNumber == null || !checkRoomExists(roomNumber)) {
             throw new RoomNotExistingException();
         }
@@ -42,10 +41,10 @@ public class ReservationController {
         return loadRoomNumberDateTime(roomNumber);
     }
 
-    public List<ReservationRoomTime> getReservationsRoom() {
-        List<ReservationRoomTime> tempList = new ArrayList<>();
+    public List<ReservationRoomTimeWithId> getReservationsRoom() {
+        List<ReservationRoomTimeWithId> tempList = new ArrayList<>();
         for(int i = 0; i < reservations.size(); i++) {
-            tempList.add(reservations.get(i).getReservationRoomTime());
+            tempList.add(new ReservationRoomTimeWithId(reservations.get(i).getId(), reservations.get(i).getRoomNumber(), reservations.get(i).getReservationRoomTime()));
         }
         return tempList;
     }
@@ -181,11 +180,11 @@ public class ReservationController {
 
     //End CRUD API
 
-    private List<ReservationRoomTime> loadRoomNumberDateTime(String roomNumber) {
-        List<ReservationRoomTime> tempList = new ArrayList<>();
+    private List<ReservationRoomTimeWithId> loadRoomNumberDateTime(String roomNumber) {
+        List<ReservationRoomTimeWithId> tempList = new ArrayList<>();
         for(int i = 0; i < reservations.size(); i++) {
             if(reservations.get(i).getRoomNumber().equals(roomNumber)) {
-                tempList.add(reservations.get(i).getReservationRoomTime());
+                tempList.add(new ReservationRoomTimeWithId(reservations.get(i).getId(), reservations.get(i).getRoomNumber(), reservations.get(i).getReservationRoomTime()));
             }
         }
         return tempList;
@@ -194,7 +193,7 @@ public class ReservationController {
     private boolean checkIfRoomIsReserved(ReservationPlain reservation){
         try{
             for(int i = 0; i < getReservationsRoom(reservation.getRoomNumber()).size(); i++){
-                if(getReservationsRoom(reservation.getRoomNumber()).get(i).checkIfSimultaneously(reservation.getReservationRoomTime())){
+                if(getReservationsRoom(reservation.getRoomNumber()).get(i).getReservationRoomTime().checkIfSimultaneously(reservation.getReservationRoomTime())){
                     return false;
                 }
             }
