@@ -9,6 +9,7 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
+import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
@@ -23,7 +24,7 @@ import java.util.Base64;
 
 public class DataHandler {
     public static final DateTimeFormatter patternDate = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-    public static final DateTimeFormatter patternTime = DateTimeFormatter.ofPattern("HH:mm:ss");
+    public static final DateTimeFormatter patternTime = DateTimeFormatter.ofPattern("HH:mm");
     public static final int MaxLetters = 128;
 
     public static byte[] generateHash(String roomNumber, ReservationRoomTime reservationRoomTime, String note, String participantList) {
@@ -83,19 +84,19 @@ public class DataHandler {
     }
 
     private static byte[] removeEmptyBytes(byte[] input) {
-        for (int i = 0; i < 224; i++) { //224 = 256 - 32
-            if (input[i] != 0) {
-                return input;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        for (byte b : input) {
+            if (b != 0) {
+                out.write(b);
             }
         }
 
-        byte[] result = new byte[32];
-        System.arraycopy(input, 224, result, 0, 32);
-        return result;
+        return out.toByteArray();
     }
 
     public static byte[] getBytesFromString(String string) {
-        return string.getBytes(StandardCharsets.UTF_8);
+        return (string.getBytes(StandardCharsets.UTF_8));
     }
 
     public static byte[] getBytesFromStringWithChecking(String string) throws NotSupportedInput {
@@ -146,7 +147,8 @@ public class DataHandler {
         byte[] hashCalc;
         try{
             hashBeforeDecrypted = DataHandler.decrypt(publicKey, hashBefore);
-            hashCalc = DataHandler.generateHash(reservationPlain.getRoomNumber(), reservationPlain.getReservationRoomTime(), reservationPlain.getNote(), reservationPlain.getParticipantList()); //does not work
+            hashCalc = DataHandler.generateHash(reservationPlain.getRoomNumber(), reservationPlain.getReservationRoomTime(),
+                    reservationPlain.getNote(), reservationPlain.getParticipantList());
         }catch(InvalidKeyException e){
             return false;
         }

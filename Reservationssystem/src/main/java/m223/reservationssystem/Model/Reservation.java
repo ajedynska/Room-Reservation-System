@@ -35,7 +35,9 @@ public class Reservation {
 
         this.note = DataHandler.encrypt(privateKey, DataHandler.getBytesFromStringWithChecking(newReservation.getNote()));
         this.participantList = DataHandler.encrypt(privateKey, DataHandler.getBytesFromStringWithChecking(newReservation.getParticipantList()));
-        this.hash = DataHandler.encrypt(privateKey, DataHandler.generateHash(newReservation.getRoomNumber(), newReservation.getReservationRoomTime(), newReservation.getNote(), newReservation.getParticipantList()));
+        byte[] hashCurrent = DataHandler.generateHash(newReservation.getRoomNumber(),
+                newReservation.getReservationRoomTime(), newReservation.getNote(), newReservation.getParticipantList());
+        this.hash = DataHandler.encrypt(privateKey, hashCurrent);
     }
 
     public Reservation() {
@@ -47,8 +49,8 @@ public class Reservation {
         String participantList;
 
         try{
-            note = DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.note));
-            participantList = DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.participantList));
+            note = (String)DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.note));
+            participantList = (String)DataHandler.getStringFromBytes(DataHandler.decrypt(publicKey, this.participantList));
             return new ReservationPlain(roomNumber, reservationRoomTime, note, participantList);
         } catch (InvalidKeyException ignored) {
             return null;

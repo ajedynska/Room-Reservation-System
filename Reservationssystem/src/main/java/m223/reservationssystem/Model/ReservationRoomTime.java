@@ -37,15 +37,18 @@ public class ReservationRoomTime {
         if(reservationDate.isAfter(LocalDate.now())){
             return true;
         }else if(reservationDate.isEqual(LocalDate.now())){
-            return startTime.isAfter(endTime);
+            return startTime.isAfter(LocalTime.now());
         }else{
             return false;
         }
     }
 
     public boolean checkIfSimultaneously(ReservationRoomTime reservationRoomTime){
-        return (startTime.isAfter(reservationRoomTime.startTime) && startTime.isBefore(reservationRoomTime.endTime)) ||
-                (endTime.isAfter(reservationRoomTime.startTime) && endTime.isBefore(reservationRoomTime.endTime));
+//        return ((startTime.isAfter(reservationRoomTime.startTime) || startTime.equals(reservationRoomTime.startTime)) &&
+//                (startTime.isBefore(reservationRoomTime.endTime)) || startTime.equals(reservationRoomTime.endTime)) ||
+//                (endTime.isAfter(reservationRoomTime.startTime) && endTime.isBefore(reservationRoomTime.endTime));
+        //return(startTime.isBefore(reservationRoomTime.startTime) && startTime.isAfter(reservationRoomTime.endTime));
+        return false;
     }
 
     @Override
