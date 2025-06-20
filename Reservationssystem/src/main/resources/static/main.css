@@ -293,7 +293,7 @@ main {
 
 /* Change time grid slot background */
 .fc-timegrid-slot {
-    background: #f4f4f4;
+    background: var(--secondary-text-color);
 }
 
 .fc .fc-toolbar-title {

@@ -316,12 +316,20 @@ async function editReservation(roomId) {
 async function deleteReservation(roomId) {
     const id = window.currentReservationId;
     const privateKey = document.getElementById('keyBox').value.trim();
-    await fetch(`/api/reservation/${id}`, {
+    const response = await fetch(`/api/reservation/${id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: privateKey
     });
-    await loadReservationsForRoom(roomId);
+    if (response.ok) {
+        alert('Reservation got successfully deleted!');
+        await loadReservationsForRoom(roomId);
+        setupRoomCardListeners();
+    } else {
+        const errorMsg = await response.text();
+        alert('Deletion failed:\n' + errorMsg);
+    }
+    /*await loadReservationsForRoom(roomId);*/
 }
 
 
