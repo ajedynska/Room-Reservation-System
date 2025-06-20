@@ -24,10 +24,10 @@ public class ReservationApi {
 
     @GetMapping("room/{number}") //works fine
     public List<ReservationRoomTime> getRoomReservationsNumber(@PathVariable String number)  {
-        if(controller.getReservationsRoom(number) != null) {
+        try {
             return controller.getReservationsRoom(number);
-        }else {
-            throw  new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found");
+        }catch (RoomNotExistingException e){
+            throw  new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }
 

@@ -40,15 +40,18 @@ public class ReservationController {
 
     //Start CRUD API
 
-    public List<ReservationRoomTime> getReservationsRoom(String roomNumber) {
-        if(roomNumber == null) {
-            return null;
+    public List<ReservationRoomTime> getReservationsRoom(String roomNumber) throws RoomNotExistingException {
+        if(roomNumber == null || !checkRoomExists(roomNumber)) {
+            throw new RoomNotExistingException();
         }
         List<ReservationRoomTime> currentRoomTimeList = roomReservationsHashmap.get(roomNumber);
         if(currentRoomTimeList == null) {
             if(createEntryForRoomNumber(roomNumber)) {
                 loadRoomNumberIntoEntry(roomNumber);
                 currentRoomTimeList = roomReservationsHashmap.get(roomNumber);
+                if(currentRoomTimeList == null) {
+                    currentRoomTimeList = new ArrayList<>();
+                }
             }
         }
 
@@ -220,11 +223,15 @@ public class ReservationController {
     }
 
     private boolean checkIfRoomIsReserved(ReservationPlain reservation){
-        for(int i = 0; i < getReservationsRoom(reservation.getRoomNumber()).size(); i++){
-            if(getReservationsRoom(reservation.getRoomNumber()).get(i).checkIfSimultaneously(reservation.getReservationRoomTime())){
-                return false;
+        try{
+            for(int i = 0; i < getReservationsRoom(reservation.getRoomNumber()).size(); i++){
+                if(getReservationsRoom(reservation.getRoomNumber()).get(i).checkIfSimultaneously(reservation.getReservationRoomTime())){
+                    return false;
+                }
             }
+        }catch(RoomNotExistingException ignored) {
         }
+
         return true;
     }
 
