@@ -1,22 +1,5 @@
 function setupRoomCardListeners() {
     const cards = document.querySelectorAll(".room-card");
-    const rooms = [
-        {
-            id: '101', reservations: [
-                { title: 'Reserved', start: '2025-06-18T09:00:00', end: '2025-06-18T11:30:00' }
-            ]
-        },
-        {
-            id: '202', reservations: [
-                { title: 'Reserved', start: '2025-06-16T13:00:00', end: '2025-06-16T15:00:00' }
-            ]
-        },
-        {
-            id: '303', reservations: [
-                { title: 'Reserved', start: '2025-06-16T13:00:00', end: '2025-06-16T15:00:00' }
-            ]
-        }
-    ];
 
     cards.forEach(card => {
         const header = card.querySelector('.card-header');
@@ -35,20 +18,68 @@ function setupRoomCardListeners() {
                     const calendarEl = card.querySelector('.calendar-container');
                     if (calendarEl) {
                         calendarEl.innerHTML = "";
-                        const room = rooms.find(r => r.id === roomId);
-                        if (room) {
+
+                        const editBtn = document.getElementById('edit' + roomId);
+                        const deleteBtn = document.getElementById('delete' + roomId);
+                        loadReservationsForRoom(roomId).then(events => {
                             const calendar = new FullCalendar.Calendar(calendarEl, {
                                 initialView: 'timeGridWeek',
                                 height: 300,
-                                events: room.reservations,
+                                events: events,
                                 headerToolbar: {
                                     left: 'title',
                                     center: '',
                                     right: 'prev,next'
+                                },
+                                eventClick: async function(info) {
+                                    const privateKey = document.getElementById('keyBox').value.trim();
+                                    if (!privateKey) {
+                                        alert('Please enter your private key!');
+                                        return;
+                                    }
+                                    const eventId = info.event.id;
+                                    if (!eventId) {
+                                        alert('No reservation ID found for this event.');
+                                        return;
+                                    }
+                                    // Public Key berechnen
+                                    const pubKeyResp = await fetch('/api/key/calculate', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: privateKey
+                                    });
+                                    if (!pubKeyResp.ok) {
+                                        alert('Invalid private key.');
+                                        return;
+                                    }
+                                    const publicKey = await pubKeyResp.text();
+
+                                    // Reservierung holen
+                                    const resResp = await fetch(`/api/reservation/get/${eventId}`, {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: publicKey
+                                    });
+                                    if (!resResp.ok) {
+                                        alert('No rights or reservation found.');
+                                        return;
+                                    }
+                                    const data = await resResp.json();
+
+                                    // Felder befüllen
+                                    document.getElementById('dateStart' + roomId).value = data.reservationRoomTime.reservationDate;
+                                    document.getElementById('timeStart' + roomId).value = data.reservationRoomTime.startTime.slice(0, 5);
+                                    document.getElementById('timeEnd' + roomId).value = data.reservationRoomTime.endTime.slice(0, 5);
+                                    document.getElementById('description' + roomId).value = data.note;
+                                    document.getElementById('participants' + roomId).value = data.participantList;
+
+                                    if (editBtn) editBtn.disabled = false;
+                                    if (deleteBtn) deleteBtn.disabled = false;
+                                    window.currentReservationId = eventId;
                                 }
                             });
                             calendar.render();
-                        }
+                        });
                     }
                 }, 400); /*ms*/
             }
@@ -90,13 +121,10 @@ function sortRooms() {
 
 async function createReservation(roomId) {
     const date = document.getElementById('dateStart' + roomId)?.value;
-    const timeStart = document.getElementById('timeStart' + roomId)?.value;
-    const timeEnd = document.getElementById('timeEnd' + roomId)?.value;
+    const timeStart = padTime(document.getElementById('timeStart' + roomId)?.value);
+    const timeEnd = padTime(document.getElementById('timeEnd' + roomId)?.value);
     const description = document.getElementById('description' + roomId)?.value;
     const participants = document.getElementById('participants' + roomId)?.value;
-
-    const startDateTime = date && timeStart ? `${date}T${timeStart}` : null;
-    const endDateTime = date && timeEnd ? `${date}T${timeEnd}` : null;
 
     const reservation = {
         roomNumber: roomId,
@@ -116,8 +144,53 @@ async function createReservation(roomId) {
     });
 
     if (response.ok) {
-        alert('Reservation successful!');
+        const data = await response.json();
+        const keyText =
+            "Private Key:\n" + data.privateKey + "\n\n" +
+            "Public Key:\n" + data.publicKey + "\n";
+        const blob = new Blob([keyText], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `reservation-keys-${reservation.roomNumber}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert('Reservation successful!\n' + 'Private key and public have been downloaded.');
+        await loadReservationsForRoom(roomId);
+        setupRoomCardListeners();
     } else {
         alert('Reservation failed');
     }
 }
+
+async function loadReservationsForRoom(roomId) {
+    const response = await fetch(`/api/room/${roomId}`);
+    if (!response.ok) return [];
+    const reservations = await response.json();
+    const allResResp = await fetch('/api/reservation/all');
+    const allRes = allResResp.ok ? await allResResp.json() : [];
+    return reservations.map(r => {
+        const start = padTime(r.startTime);
+        const end = padTime(r.endTime);
+        const match = allRes.find(ar =>
+            ar.roomNumber === roomId &&
+            ar.reservationRoomTime.reservationDate === r.reservationDate &&
+            padTime(ar.reservationRoomTime.startTime) === start &&
+            padTime(ar.reservationRoomTime.endTime) === end
+        );
+        return {
+            id: match && match.id ? match.id : null,
+            title: 'Reserved',
+            start: `${r.reservationDate}T${r.startTime}`,
+            end: `${r.reservationDate}T${r.endTime}`
+        };
+    });
+}
+
+function padTime(t) {
+    return t && t.length === 5 ? t + ":00" : t;
+}
+

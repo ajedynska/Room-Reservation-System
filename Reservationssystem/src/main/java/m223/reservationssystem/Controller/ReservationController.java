@@ -246,4 +246,8 @@ public class ReservationController {
         }
         return -1;
     }
+
+    public List<Reservation> getAllReservations() {
+        return reservations;
+    }
 }

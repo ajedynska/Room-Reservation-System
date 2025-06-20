@@ -5,6 +5,7 @@ import m223.reservationssystem.Exception.ElementNotExistingException;
 import m223.reservationssystem.Exception.NoAccessException;
 import m223.reservationssystem.Exception.NotSupportedInput;
 import m223.reservationssystem.Exception.RoomNotExistingException;
+import m223.reservationssystem.Model.Reservation;
 import m223.reservationssystem.Model.ReservationPlain;
 import m223.reservationssystem.Model.ReservationRoomTime;
 
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.InvalidKeyException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -138,5 +141,18 @@ public class ReservationApi {
         } catch (ElementNotExistingException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
+    }
+
+    @GetMapping("/reservation/all")
+    public List<Map<String, Object>> getAllReservations() {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Reservation r : controller.getAllReservations()) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", r.getId());
+            map.put("roomNumber", r.getRoomNumber());
+            map.put("reservationRoomTime", r.getReservationRoomTime());
+            result.add(map);
+        }
+        return result;
     }
 }

@@ -13,10 +13,10 @@ public class ReservationRoomTime {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate reservationDate;
 
-    @JsonFormat(pattern = "HH:mm")
+    @JsonFormat(pattern = "HH:mm:ss")
     private LocalTime startTime;
 
-    @JsonFormat(pattern = "HH:mm")
+    @JsonFormat(pattern = "HH:mm:ss")
     private LocalTime endTime;
 
     public ReservationRoomTime(LocalDate reservationDate, LocalTime startTime, LocalTime endTime) {

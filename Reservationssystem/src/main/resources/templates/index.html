@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/main.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
     <script src="/script.js" defer></script>
     <title>Rooms</title>
@@ -38,24 +39,29 @@
                 <p>Modern equipment, smart screen</p>
                 <div class="calendar-container" id="calendar-101"></div>
                 <div class="date-inputs">
-                    <label>Date:</label>
-                    <input type="date" id="dateStart101" />
+                    <label for="dateStart101">Date:</label>
+                    <input type="date" id="dateStart101" required/>
                 </div>
                 <div class="time-inputs">
-                    <label htmlFor="timeStart101">Start:</label>
-                    <input type="time" id="timeStart101"/>
-                    <label htmlFor="timeEnd101">End:</label>
-                    <input type="time" id="timeEnd101"/>
+                    <label for="timeStart101">Start:</label>
+                    <input type="time" id="timeStart101" required/>
+                    <label for="timeEnd101">End:</label>
+                    <input type="time" id="timeEnd101" required/>
                 </div>
                 <div class="description-input">
-                    <label>Description:</label>
-                    <input type="text" id="description101" placeholder="max 300 characters" />
+                    <label for="description101">Description:</label>
+                    <input type="text" id="description101" placeholder="max 128 characters" required/>
                 </div>
                 <div class="participant-inputs">
-                    <label>Participants:</label>
-                    <input type="text" id="participants101" placeholder="max 50 persons" />
+                    <label for="participants101">Participants:</label>
+                    <input type="text" id="participants101" placeholder="max 128 characters" required/>
                 </div>
-                <button onclick="event.stopPropagation(); createReservation('101')">Reserve</button>
+                <div class="button-row">
+                    <button id="delete101" onclick="event.stopPropagation(); deleteReservation('101')" disabled>Delete</button>
+                    <button id="edit101" onclick="event.stopPropagation(); editReservation('101')" disabled>Edit</button>
+                    <button onclick="event.stopPropagation(); createReservation('101')">Reserve</button>
+                </div>
+
             </div>
         </div>
 
@@ -63,13 +69,29 @@
             <span class="availability-dot reserved"></span>
             <div class="card-header">
                 <h2>Room 202</h2>
-                <p class="room-summary">Meetingroom - Building 2</p>
+                <p class="room-summary">Meeting room - Building 2</p>
             </div>
             <div class="room-details">
                 <p>Spacious, movable tables</p>
                 <div class="calendar-container" id="calendar-202"></div>
-                <input type="date" />
-                <input type="time" />
+                <div class="date-inputs">
+                    <label for="dateStart202">Date:</label>
+                    <input type="date" id="dateStart202" required/>
+                </div>
+                <div class="time-inputs">
+                    <label for="timeStart202">Start:</label>
+                    <input type="time" id="timeStart202" required/>
+                    <label for="timeEnd202">End:</label>
+                    <input type="time" id="timeEnd202" required/>
+                </div>
+                <div class="description-input">
+                    <label for="description202">Description:</label>
+                    <input type="text" id="description202" placeholder="max 128 characters" required/>
+                </div>
+                <div class="participant-inputs">
+                    <label for="participants202">Participants:</label>
+                    <input type="text" id="participants202" placeholder="max 128 characters" required/>
+                </div>
                 <button onclick="event.stopPropagation(); createReservation(202)">Reserve</button>
             </div>
         </div>
@@ -83,8 +105,24 @@
             <div class="room-details">
                 <p>Computers, beamer.</p>
                 <div class="calendar-container" id="calendar-303"></div>
-                <input type="date" />
-                <input type="time" />
+                <div class="date-inputs">
+                    <label for="dateStart303">Date:</label>
+                    <input type="date" id="dateStart303" required/>
+                </div>
+                <div class="time-inputs">
+                    <label for="timeStart303">Start:</label>
+                    <input type="time" id="timeStart303" required/>
+                    <label for="timeEnd303">End:</label>
+                    <input type="time" id="timeEnd303" required/>
+                </div>
+                <div class="description-input">
+                    <label for="description303">Description:</label>
+                    <input type="text" id="description303" placeholder="max 128 characters" required/>
+                </div>
+                <div class="participant-inputs">
+                    <label for="participants303">Participants:</label>
+                    <input type="text" id="participants303" placeholder="max 128 characters" required/>
+                </div>
                 <button onclick="event.stopPropagation(); createReservation('303')">Reserve</button>
             </div>
         </div>
