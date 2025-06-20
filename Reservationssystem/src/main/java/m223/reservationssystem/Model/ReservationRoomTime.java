@@ -13,10 +13,10 @@ public class ReservationRoomTime {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate reservationDate;
 
-    @JsonFormat(pattern = "HH:mm:ss")
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime startTime;
 
-    @JsonFormat(pattern = "HH:mm:ss")
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime endTime;
 
     public ReservationRoomTime(LocalDate reservationDate, LocalTime startTime, LocalTime endTime) {
@@ -44,11 +44,12 @@ public class ReservationRoomTime {
     }
 
     public boolean checkIfSimultaneously(ReservationRoomTime reservationRoomTime){
-//        return ((startTime.isAfter(reservationRoomTime.startTime) || startTime.equals(reservationRoomTime.startTime)) &&
-//                (startTime.isBefore(reservationRoomTime.endTime)) || startTime.equals(reservationRoomTime.endTime)) ||
-//                (endTime.isAfter(reservationRoomTime.startTime) && endTime.isBefore(reservationRoomTime.endTime));
-        //return(startTime.isBefore(reservationRoomTime.startTime) && startTime.isAfter(reservationRoomTime.endTime));
-        return false;
+        if(reservationRoomTime.reservationDate.isEqual(reservationDate)){
+            return !((startTime.isBefore(reservationRoomTime.startTime) || startTime.isAfter(reservationRoomTime.endTime) ) &&
+                    (endTime.isBefore(reservationRoomTime.startTime) || endTime.isAfter(reservationRoomTime.endTime)));
+        }else{
+            return false;
+        }
     }
 
     @Override

@@ -1,9 +1,6 @@
 package m223.reservationssystem.Controller;
 
-import m223.reservationssystem.Exception.ElementNotExistingException;
-import m223.reservationssystem.Exception.NoAccessException;
-import m223.reservationssystem.Exception.NotSupportedInput;
-import m223.reservationssystem.Exception.RoomNotExistingException;
+import m223.reservationssystem.Exception.*;
 import m223.reservationssystem.Model.Reservation;
 import m223.reservationssystem.Model.ReservationPlain;
 import m223.reservationssystem.Model.ReservationRoomTime;
@@ -21,8 +18,6 @@ public class ReservationController {
 
     private List<String> roomNumbers;
 
-    private Dictionary<String, List<ReservationRoomTime>> roomReservationsHashmap;
-
     private List<Reservation> reservations;
 
     @Autowired
@@ -35,7 +30,6 @@ public class ReservationController {
         roomNumbers.add("303");
 
         this.reservations = repository.findAll();
-        this.roomReservationsHashmap = new Hashtable<>();
     }
 
     //Start CRUD API
@@ -44,18 +38,8 @@ public class ReservationController {
         if(roomNumber == null || !checkRoomExists(roomNumber)) {
             throw new RoomNotExistingException();
         }
-        List<ReservationRoomTime> currentRoomTimeList = roomReservationsHashmap.get(roomNumber);
-        if(currentRoomTimeList == null) {
-            if(createEntryForRoomNumber(roomNumber)) {
-                loadRoomNumberIntoEntry(roomNumber);
-                currentRoomTimeList = roomReservationsHashmap.get(roomNumber);
-                if(currentRoomTimeList == null) {
-                    currentRoomTimeList = new ArrayList<>();
-                }
-            }
-        }
 
-        return currentRoomTimeList;
+        return loadRoomNumberDateTime(roomNumber);
     }
 
     public List<ReservationRoomTime> getReservationsRoom() {
@@ -84,20 +68,20 @@ public class ReservationController {
         return keyMap;
     }
 
-    public Map<String, Object> createNewReservation(ReservationPlain newReservation) throws RoomNotExistingException, NotSupportedInput {
+    public Map<String, Object> createNewReservation(ReservationPlain newReservation) throws RoomNotExistingException, NotSupportedInput, InvalidDateTimeException {
         try{
             return createNewReservation(newReservation, DataHandler.generateKeyPair());
         }catch(InvalidKeyException ignored){return null;  }
     }
 
-    public Map<String, Object> createNewReservation(ReservationPlain newReservation, String privateKeyStr) throws RoomNotExistingException, NotSupportedInput, InvalidKeyException {
+    public Map<String, Object> createNewReservation(ReservationPlain newReservation, String privateKeyStr) throws RoomNotExistingException, NotSupportedInput, InvalidKeyException, InvalidDateTimeException {
         PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
         PublicKey publicKey = DataHandler.calculatePublicKey(privateKey);
         KeyPair keyPair = new KeyPair(publicKey, privateKey);
         return createNewReservation(newReservation, keyPair);
     }
 
-    private Map<String, Object> createNewReservation(ReservationPlain newReservation, KeyPair currentKeyPair) throws RoomNotExistingException, NotSupportedInput, InvalidKeyException {
+    private Map<String, Object> createNewReservation(ReservationPlain newReservation, KeyPair currentKeyPair) throws RoomNotExistingException, NotSupportedInput, InvalidKeyException, InvalidDateTimeException {
         checkIfReservationIsValid(newReservation);
         try{
             reservations.add(new Reservation(newReservation, currentKeyPair.getPrivate()));
@@ -113,8 +97,7 @@ public class ReservationController {
         return response;
     }
 
-    public void updateReservation(String idStr, String privateKeyStr, ReservationPlain reservation) throws RoomNotExistingException, InvalidKeyException, ElementNotExistingException, NoAccessException, NotSupportedInput {
-        checkIfReservationIsValid(reservation);
+    public void updateReservation(String idStr, String privateKeyStr, ReservationPlain reservation) throws RoomNotExistingException, InvalidKeyException, ElementNotExistingException, NoAccessException, NotSupportedInput, InvalidDateTimeException {
         PrivateKey privateKey = DataHandler.getPrivateKeyFromBase64(privateKeyStr);
         Long id;
         try{
@@ -126,10 +109,11 @@ public class ReservationController {
         Reservation oldReservation;
         try{
             oldReservation = repository.findById(id).get();
-
         }catch(NoSuchElementException e) {
             throw new ElementNotExistingException();
         }
+
+        checkIfReservationIsValid(reservation);
 
         if(!DataHandler.checkPrivateKey(privateKey, oldReservation)) {throw new NoAccessException();}
 
@@ -160,10 +144,7 @@ public class ReservationController {
     }
 
     public List<Map<String, Object>> getReservation(String publicKeyStr) throws InvalidKeyException {
-        PublicKey publicKey;
-        try{
-            publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
-        }catch(InvalidKeyException e) {throw new InvalidKeyException();}
+        PublicKey publicKey = DataHandler.getPublicKeyFromBase64(publicKeyStr);
 
         List<Map<String, Object>> reservationsReadable = new ArrayList<>();
         for(Reservation reservation : reservations) {
@@ -202,24 +183,14 @@ public class ReservationController {
 
     //End CRUD API
 
-    private boolean createEntryForRoomNumber(String roomNumber) {
+    private List<ReservationRoomTime> loadRoomNumberDateTime(String roomNumber) {
+        List<ReservationRoomTime> tempList = new ArrayList<>();
         for(int i = 0; i < reservations.size(); i++) {
             if(reservations.get(i).getRoomNumber().equals(roomNumber)) {
-                roomReservationsHashmap.put(roomNumber, new ArrayList<>());
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void loadRoomNumberIntoEntry(String roomNumber) {
-        for(int i = 0; i < reservations.size(); i++) {
-            if(reservations.get(i).getRoomNumber().equals(roomNumber)) {
-                List<ReservationRoomTime> tempList = roomReservationsHashmap.get(reservations.get(i).getRoomNumber());
                 tempList.add(reservations.get(i).getReservationRoomTime());
-                roomReservationsHashmap.put(reservations.get(i).getRoomNumber(), tempList);
             }
         }
+        return tempList;
     }
 
     private boolean checkIfRoomIsReserved(ReservationPlain reservation){
@@ -235,15 +206,15 @@ public class ReservationController {
         return true;
     }
 
-    private void checkIfReservationIsValid(ReservationPlain reservationPlain) throws NotSupportedInput, RoomNotExistingException {
+    private void checkIfReservationIsValid(ReservationPlain reservationPlain) throws NotSupportedInput, RoomNotExistingException, InvalidDateTimeException {
         if(!checkRoomExists(reservationPlain.getRoomNumber())) {
             throw new RoomNotExistingException();
         }
         if(!checkIfRoomIsReserved(reservationPlain)) {
-            throw new NotSupportedInput();
+            throw new InvalidDateTimeException();
         }
         if(!reservationPlain.getReservationRoomTime().checkIfTimeCorrect() || !reservationPlain.getReservationRoomTime().checkIfInFuture()){
-            throw new NotSupportedInput();
+            throw new InvalidDateTimeException();
         }
     }
 
