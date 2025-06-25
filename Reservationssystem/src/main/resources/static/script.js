@@ -308,12 +308,7 @@ async function editReservation(roomId, editBtn) {
         body: JSON.stringify({ reservationPlain: reservation, key: privateKey })
     });
     if (response.ok) {
-        const data = await response.json();
-        if (data.id) window.currentReservationId = data.id;
-        if (data.privateKey && data.publicKey) {
-            document.getElementById('keyBox').value = data.privateKey;
-        }
-        alert('Edit succeded!');
+        alert('Edit succeeded!');
         setInputsDisabled(roomId, true);
         if (editBtn) {
             editBtn.textContent = "Edit";
