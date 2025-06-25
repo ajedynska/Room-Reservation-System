@@ -119,6 +119,8 @@ public class ReservationController {
         Reservation updatedReservation = new Reservation(reservation, privateKey);
         updatedReservation.setId(oldReservation.getId());
 
+        repository.save(updatedReservation);
+
         reservations.set(getReservationIndexById(id), updatedReservation);
     }
 

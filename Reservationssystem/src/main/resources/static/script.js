@@ -50,23 +50,20 @@ function setupRoomCardListeners() {
 
                         const editBtn = document.getElementById('edit' + roomId);
                         const deleteBtn = document.getElementById('delete' + roomId);
-                        let editMode = false;
 
                         if (editBtn) {
+                            if (typeof editBtn._editMode === "undefined") editBtn._editMode = false;
                             editBtn.onclick = async function (e) {
                                 e.stopPropagation();
                                 const keyInput = document.getElementById('keyBox').value.trim();
                                 if (!keyInput || isPublicKey(keyInput)) return;
 
-                                if (!editMode) {
+                                if (!editBtn._editMode) {
                                     setInputsDisabled(roomId, false);
                                     editBtn.textContent = "Save";
-                                    editMode = true;
+                                    editBtn._editMode = true;
                                 } else {
-                                    await editReservation(roomId);
-                                    setInputsDisabled(roomId, true);
-                                    editBtn.textContent = "Edit";
-                                    editMode = false;
+                                    await editReservation(roomId, editBtn);
                                 }
                             };
                         }
@@ -292,7 +289,7 @@ async function loadReservationsForRoom(roomId) {
 }
 
 
-async function editReservation(roomId) {
+async function editReservation(roomId, editBtn) {
     const id = window.currentReservationId;
     const privateKey = document.getElementById('keyBox').value.trim();
     const reservation = {
@@ -305,11 +302,27 @@ async function editReservation(roomId) {
         note: document.getElementById('description' + roomId).value,
         participantList: document.getElementById('participants' + roomId).value
     };
-    await fetch(`/api/reservation/${id}`, {
+    const response = await fetch(`/api/reservation/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reservationPlain: reservation, key: privateKey })
     });
+    if (response.ok) {
+        const data = await response.json();
+        if (data.id) window.currentReservationId = data.id;
+        if (data.privateKey && data.publicKey) {
+            document.getElementById('keyBox').value = data.privateKey;
+        }
+        alert('Edit succeded!');
+        setInputsDisabled(roomId, true);
+        if (editBtn) {
+            editBtn.textContent = "Edit";
+            editBtn._editMode = false;
+        }
+    } else {
+        const errorMsg = await response.text();
+        alert('Edit failed:\n' + errorMsg);
+    }
     await loadReservationsForRoom(roomId);
 }
 
